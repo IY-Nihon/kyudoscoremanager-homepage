@@ -36,7 +36,6 @@
   <meta name="keywords" content="弓道, 的中管理, 弓道アプリ, 的中記録, スコア管理, 弓道部, 弓道会, チーム管理, 的中率">
 
   
-      <link rel="preload" as="image" href="/optimized/hero_bg.webp" type="image/webp" fetchpriority="high">
 
   <!-- ファビコン -->
   <link rel="manifest" href="/site.webmanifest">
@@ -157,6 +156,46 @@
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "年度の始まり（既定は4月1日。設定で変えられます）に「進級の画面」が出て、卒業・留年する人を選んでから全員の学年を上げます。卒業生のデータも消えずにそのまま残ります。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "高校総体（インターハイ）や地区大会、段位審査のルールに対応していますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい、完全に対応しています。一般的な4射立ちだけでなく、一手（2射）や八矢（8射）、最大500射までの射数変更、立ち順の間隔（空き）の追加、途中交代やゲスト射手の設定、霞的・星的の矢所記録など、全日本弓道連盟および学生競技弓道の各種ルールに柔軟に対応しています。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "保護者や外部の指導者・OBにもスコアを見せられますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。「ライブ共有リンク」を発行すれば、相手がアカウントを持っていなくても、URLを開くだけでブラウザからリアルタイムにスコアを閲覧できます。12時間〜7日間の「有効期限」や「合言葉（パスコード）」を設定できるため、練習後や大会後の情報漏洩も防げます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "スマホを持っていない部員がいる場合でも使えますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい、問題なくご利用いただけます。記録係や顧問の先生のスマートフォンまたはタブレットが1台あれば、部員全員の立ち順や的中を一括して記録・管理できます。各部員が個別にスマートフォンを所持している必要はありません。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "蓄積したデータは手元にExcelで保存（エクスポート）できますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。設定タブからいつでもすべての練習データや出欠記録をExcel（.xlsx）形式で一括書き出し（ダウンロード）できます。学校提出用の書類作成や、オフラインでの永久保管用としてもご活用いただけます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "退部や卒業した部員のデータはどうなりますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "メンバーを「卒業」「退部」にしても、削除しても、過去の練習記録や団体の総的中数・立ちの結果データが崩れることはありません。過去の輝かしい記録はそのままチームの歴史として安全に保持されます。なお、「卒業」「退部」にしたメンバーは、個人IDや招待リンクでログインできなくなります（卒業した人にも引き続き使ってもらうときは、「在籍」のままにしてください）。"
         }
       }
     ]
@@ -759,13 +798,13 @@
     <!-- FAQ一覧 -->
     <div class="faq-list fade-up">
 
-      <div class="faq-item">
-        <button type="button" class="faq-question active" aria-expanded="true" aria-controls="faq-ans-1">
+      <div class="faq-item open">
+        <button type="button" class="faq-question" aria-expanded="true" aria-controls="faq-ans-1">
           <span class="q-prefix">Q.</span>
           <span class="q-text">本当に無料で使えますか？追加料金などはかかりますか？</span>
           <svg class="faq-chevron" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
         </button>
-        <div class="faq-answer open" id="faq-ans-1" style="display: block;"><div class="faq-answer-inner">はい、初期費用・月額利用料ともに完全無料でご利用いただけます。追加の課金要素もありません。なお、AIチャットボットや予定表スキャンなどのAI機能は、ご利用状況により一時的にご利用回数の上限に達する場合があります。</div></div>
+        <div class="faq-answer" id="faq-ans-1"><div class="faq-answer-inner">はい、初期費用・月額利用料ともに完全無料でご利用いただけます。追加の課金要素もありません。なお、AIチャットボットや予定表スキャンなどのAI機能は、ご利用状況により一時的にご利用回数の上限に達する場合があります。</div></div>
       </div>
 
       <div class="faq-item">
@@ -930,7 +969,7 @@
 
 
   <!-- モバイル追従フローティングCTA -->
-  <div class="floating-cta-bar" aria-hidden="true">
+  <div class="floating-cta-bar" aria-hidden="true" inert>
     <span class="floating-cta-text">🎯 弓道部的中ノート（完全無料）</span>
     <a href="https://kyudoscoremanager.web.app/" target="_blank" rel="noopener noreferrer" class="btn-primary floating-cta-btn">アプリを開く →</a>
   </div>
@@ -942,13 +981,13 @@
       <a href="#faq">よくある質問</a>
       <a href="privacy.html">プライバシーポリシー</a>
       <a href="terms.html">利用規約</a>
-      <a href="https://www.instagram.com/kyudo_teamscorenote/" target="_blank" rel="noopener me">Instagram</a>
+      <a href="https://www.instagram.com/kyudo_teamscorenote/" target="_blank" rel="noopener noreferrer me">Instagram</a>
     </div>
     <p class="copyright">&copy; 2026 弓道部的中ノート. All rights reserved.</p>
   </footer>
 
   <!-- 上に戻るボタン -->
-  <button id="back-to-top" aria-label="ページの先頭に戻る">
+  <button type="button" id="back-to-top" aria-label="ページの先頭に戻る">
     <svg viewBox="0 0 24 24"><path d="M7 14l5-5 5 5z"/></svg>
   </button>
   <script type="module" src="/script.js"></script>

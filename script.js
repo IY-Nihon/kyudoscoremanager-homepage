@@ -22,41 +22,64 @@ const 始める = () => {
   // ─── ローディング画面 ───
   const loadingScreen = document.getElementById('loading-screen');
   if (loadingScreen) {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const minDisplayTime = prefersReducedMotion ? 0 : 300; // 軽量な静的サイトのため演出は最小限に
-    window.addEventListener('load', () => {
-      setTimeout(() => {
-        loadingScreen.classList.add('loaded');
-      }, minDisplayTime);
-    });
-    // フォールバック: 3秒経っても消えなければ強制非表示
-    setTimeout(() => {
-      loadingScreen.classList.add('loaded');
-    }, 1200);
+    const hideLoader = () => loadingScreen.classList.add('loaded');
+    if (document.readyState === 'complete') {
+      hideLoader();
+    } else {
+      window.addEventListener('load', hideLoader, { once: true });
+    }
+    // フォールバック: 万が一 load が遅れても強制非表示
+    setTimeout(hideLoader, 800);
   }
 
   // ─── スクロール連動フェードイン (Intersection Observer) ───
   // 背の高い節（.features など）には content-visibility:auto が掛かっており、
   // まだ描いていないうちは高さが見積りで扱われる。交差の割合を高くすると
   // 出そびれることがあるので、低いままにしておく
-  const observerOptions = {
-    root: null,
-    rootMargin: '0px 0px -50px 0px',
-    threshold: 0.01
-  };
+  const fadeEls = [...document.querySelectorAll('.fade-up')];
+  let fadeObserver = null;
+  if ('IntersectionObserver' in window) {
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px 0px -50px 0px',
+      threshold: 0.01
+    };
 
-  const fadeObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        fadeObserver.unobserve(entry.target);
+    fadeObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          fadeObserver.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    fadeEls.forEach(el => {
+      fadeObserver.observe(el);
+    });
+  } else {
+    document.querySelectorAll('.fade-up, .fade-in').forEach(el => {
+      el.classList.add('visible');
+    });
+  }
+  // 高速スクロールで IntersectionObserver を素通りした要素を取りこぼさない
+  const revealPassed = () => {
+    const pending = document.querySelectorAll('.fade-up:not(.visible), .fade-in:not(.visible)');
+    if (pending.length === 0) {
+      window.removeEventListener('scroll', revealPassed);
+      return;
+    }
+    const vh = window.innerHeight || 800;
+    pending.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh) {
+        el.classList.add('visible');
+        if (fadeObserver) fadeObserver.unobserve(el);
       }
     });
-  }, observerOptions);
-
-  document.querySelectorAll('.fade-up').forEach(el => {
-    fadeObserver.observe(el);
-  });
+  };
+  window.addEventListener('scroll', revealPassed, { passive: true });
+  revealPassed();
 
   // ─── ナビバーのスクロール縮小 ───
   const navbar = document.querySelector('.navbar');
@@ -207,38 +230,45 @@ const 始める = () => {
     // 読み取れない。QRが画面に入っているあいだは帯を引っ込める
     const qrEl = document.querySelector('.pc-qr-block');
 
+    const updateFloatingCta = () => {
+      const scrollY = window.scrollY;
+      let isFooterVisible = false;
+      if (footerEl) {
+        const footerRect = footerEl.getBoundingClientRect();
+        // フッターが画面下部から入ってきたら非表示
+        if (footerRect.top < window.innerHeight) {
+          isFooterVisible = true;
+        }
+      }
+
+      let isQrVisible = false;
+      // 画面に出ていないとき（スマホ幅では display:none）は幅も高さも0になる
+      if (qrEl && qrEl.getBoundingClientRect().height > 0) {
+        const qrRect = qrEl.getBoundingClientRect();
+        if (qrRect.top < window.innerHeight && qrRect.bottom > 0) {
+          isQrVisible = true;
+        }
+      }
+
+      if (scrollY > 450 && !isFooterVisible && !isQrVisible) {
+        floatingCta.classList.add('visible');
+        floatingCta.setAttribute('aria-hidden', 'false');
+        floatingCta.removeAttribute('inert');
+      } else {
+        floatingCta.classList.remove('visible');
+        floatingCta.setAttribute('aria-hidden', 'true');
+        floatingCta.setAttribute('inert', '');
+      }
+      ticking = false;
+    };
+
     window.addEventListener('scroll', () => {
       if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const scrollY = window.scrollY;
-          let isFooterVisible = false;
-          if (footerEl) {
-            const footerRect = footerEl.getBoundingClientRect();
-            // フッターが画面下部から入ってきたら非表示
-            if (footerRect.top < window.innerHeight) {
-              isFooterVisible = true;
-            }
-          }
-
-          let isQrVisible = false;
-          // 画面に出ていないとき（スマホ幅では display:none）は幅も高さも0になる
-          if (qrEl && qrEl.getBoundingClientRect().height > 0) {
-            const qrRect = qrEl.getBoundingClientRect();
-            if (qrRect.top < window.innerHeight && qrRect.bottom > 0) {
-              isQrVisible = true;
-            }
-          }
-
-          if (scrollY > 450 && !isFooterVisible && !isQrVisible) {
-            floatingCta.classList.add('visible');
-          } else {
-            floatingCta.classList.remove('visible');
-          }
-          ticking = false;
-        });
+        window.requestAnimationFrame(updateFloatingCta);
         ticking = true;
       }
     }, { passive: true });
+    updateFloatingCta();
   }
 
   // 外部の解析（Microsoft Clarity）は使わない（プライバシーポリシーは第三者のアクセス解析ツールを使わないと書いている。2026-11-04 に読み込みを外した）
@@ -248,6 +278,10 @@ const 始める = () => {
   // ─── 部内シェア（Web Share API / クリップボードコピー） ───
   const shareBtn = document.getElementById('share-site-btn');
   if (shareBtn) {
+    if (!shareBtn.dataset.origText) {
+      shareBtn.dataset.origText = shareBtn.innerHTML;
+    }
+    let shareTimer = null;
     shareBtn.addEventListener('click', async () => {
       const shareData = {
         title: '弓道部的中ノート',
@@ -264,10 +298,11 @@ const 始める = () => {
         // PCなど非対応環境ではクリップボードにコピー
         try {
           await navigator.clipboard.writeText(shareData.url);
-          const origText = shareBtn.innerHTML;
-          shareBtn.innerHTML = '✓ URLをコピーしました！';
-          setTimeout(() => {
-            shareBtn.innerHTML = origText;
+          shareBtn.textContent = '✓ URLをコピーしました！';
+          if (shareTimer) clearTimeout(shareTimer);
+          shareTimer = setTimeout(() => {
+            shareBtn.innerHTML = shareBtn.dataset.origText;
+            shareTimer = null;
           }, 2500);
         } catch (e) {
           alert('URL: ' + shareData.url);
@@ -304,6 +339,7 @@ const 始める = () => {
 
 
   // ─── オフライン / オンライン状態通知トースト ───
+  let networkToastTimer = null;
   function showNetworkToast(isOnline) {
     let toast = document.querySelector('.network-toast');
     if (!toast) {
@@ -313,10 +349,17 @@ const 始める = () => {
       toast.setAttribute('aria-live', 'polite');
       document.body.appendChild(toast);
     }
+    if (networkToastTimer) {
+      clearTimeout(networkToastTimer);
+      networkToastTimer = null;
+    }
     if (isOnline) {
       toast.className = 'network-toast online visible';
       toast.innerHTML = '<span>✅ インターネットに復帰しました</span>';
-      setTimeout(() => toast.classList.remove('visible'), 2500);
+      networkToastTimer = setTimeout(() => {
+        toast.classList.remove('visible');
+        networkToastTimer = null;
+      }, 2500);
     } else {
       toast.className = 'network-toast offline visible';
       toast.innerHTML = '<span>📶 現在オフラインです（保存済みデータで表示中）</span>';

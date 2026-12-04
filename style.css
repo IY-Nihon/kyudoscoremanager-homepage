@@ -504,30 +504,31 @@ section {
 .slide-dots {
   display: flex;
   justify-content: center;
-  gap: 8px;
+  gap: 0;
   margin-top: 16px;
 }
 
 .slide-dot {
-  width: 8px;
-  height: 8px;
-  padding: 0;
+  width: 24px;
+  height: 24px;
+  padding: 8px;
   border: none;
-  border-radius: 50%;
-  background: var(--glass-border-subtle);
-  box-shadow: inset 0 0 0 1px var(--glass-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+  background-clip: content-box;
   cursor: pointer;
   transition: background 0.3s var(--ease-out-expo), width 0.3s var(--ease-out-expo);
 }
 
 .slide-dot:hover {
-  background: var(--gin);
+  background-color: var(--gin);
 }
 
 .slide-dot.on {
-  width: 22px;
-  border-radius: 4px;
+  width: 36px;
+  border-radius: 999px;
   background: var(--kin);
+  background-clip: content-box;
   box-shadow: none;
 }
 
@@ -889,7 +890,7 @@ footer .copyright {
 /* === 上に戻るボタン === */
 #back-to-top {
   position: fixed;
-  bottom: 2rem;
+  bottom: 5.5rem;
   right: 2rem;
   width: 48px;
   height: 48px;
@@ -967,6 +968,17 @@ footer .copyright {
     margin: 0 auto;
   }
 
+  .navbar .logo,
+  .navbar .btn-primary {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  #back-to-top {
+    bottom: calc(88px + env(safe-area-inset-bottom, 16px));
+    right: 1rem;
+  }
+
   .navbar {
     flex-direction: row !important;
     justify-content: space-between !important;
@@ -1041,6 +1053,8 @@ footer .copyright {
   margin: 0 auto;
   padding: 8rem 1.5rem 6rem;
   min-height: 60vh;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .legal-page h1 {
@@ -1069,6 +1083,13 @@ footer .copyright {
   font-size: 1.1rem;
   color: var(--kin);
   margin: 2.2rem 0 1rem;
+}
+
+.legal-page h3 {
+  font-size: 1rem;
+  color: var(--shiro);
+  margin: 1.6rem 0 0.75rem;
+  line-height: 1.6;
 }
 
 .legal-page p,
@@ -1136,9 +1157,12 @@ button:focus-visible,
    このサイトは暗い配色なので、明るい前提の色を置くと罫線も見出しも沈む */
 .legal-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   margin: 1.2rem 0;
   font-size: 0.95rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   /* 上部の固定ナビに見出し行が隠れないよう、スクロール時の余白を持たせる */
   scroll-margin-top: 96px;
 }
@@ -1373,7 +1397,7 @@ button:focus-visible {
 /* === モバイル追従フローティングCTA === */
 .floating-cta-bar {
   position: fixed;
-  bottom: -90px;
+  bottom: 0;
   left: 0;
   width: 100%;
   padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
@@ -1387,11 +1411,14 @@ button:focus-visible {
   justify-content: space-between;
   gap: 16px;
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
-  transition: bottom 0.35s var(--ease-out-expo);
+  transform: translateY(100%);
+  visibility: hidden;
+  transition: transform 0.35s var(--ease-out-expo), visibility 0.35s var(--ease-out-expo);
 }
 
 .floating-cta-bar.visible {
-  bottom: 0;
+  transform: translateY(0);
+  visibility: visible;
 }
 
 .floating-cta-text {
@@ -1584,6 +1611,13 @@ main[id] {
     padding: 0;
   }
 
+  .fade-up,
+  .fade-in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
   /* 画面表示専用の装飾・ナビ・ボタン・追従UIを非表示 */
   #loading-screen,
   #reading-progress,
@@ -1595,13 +1629,23 @@ main[id] {
   .share-block,
   .breadcrumb,
   .floating-cta-bar,
+  .hero-bg,
   .hero-buttons,
+  .scroll-hint-badge,
   .phone-mockup,
   .device-frame,
   .slideshow,
   .faq-chevron,
   .skip-link {
     display: none !important;
+  }
+
+  .hero {
+    min-height: auto !important;
+  }
+
+  .hero h1 {
+    -webkit-text-fill-color: #111111 !important;
   }
 
   /* セクションの余白調整 */
@@ -2084,7 +2128,7 @@ main[id] {
   
   /* スマホでの「上に戻るボタン」を固定CTAバーの上に安全退避 */
   #back-to-top {
-    bottom: calc(76px + env(safe-area-inset-bottom, 16px)) !important;
+    bottom: calc(88px + env(safe-area-inset-bottom, 16px)) !important;
     right: 1rem !important;
     width: 42px !important;
     height: 42px !important;

@@ -1,0 +1,45 @@
+# 押し込んだとき・PR のときに、サイトが組み立てられるかを確かめる（2026-12-04。別の AI の案を手元で同じ手順を通してから入れた）。
+# 公開はしない（Netlify へは手で出す）。手元では npm test と npm run build で同じことができる
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Syntax check JS/MJS files
+        run: |
+          for f in *.js *.mjs scripts/*.mjs scripts/screenshots/*.mjs assets/sw.js; do
+            if [ -f "$f" ]; then
+              node --check "$f"
+            fi
+          done
+
+      - name: Run site integrity tests
+        run: npm test
+
+      - name: Install Playwright Chromium for build check
+        run: npx playwright install --with-deps chromium
+
+      - name: Build and verify bundle
+        run: npm run build

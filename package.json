@@ -23,13 +23,12 @@
     "url": "https://github.com/IY-Nihon/kyudoscoremanager-homepage/issues"
   },
   "homepage": "https://github.com/IY-Nihon/kyudoscoremanager-homepage#readme",
-  "dependencies": {
-    "playwright": "^1.61.1"
-  },
   "devDependencies": {
     "@vitejs/plugin-legacy": "^8.2.3",
+    "playwright": "^1.61.1",
     "qrcode": "^1.5.4",
     "sharp": "^0.35.5",
     "vite": "^8.3.0"
-  }
+  },
+  "private": true
 }

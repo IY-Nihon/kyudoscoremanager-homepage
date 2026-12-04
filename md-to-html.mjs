@@ -12,21 +12,37 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-// 2026-09-18 に Documents/kyudo/app へ移した（前は kyudoscoremanager_app）
-const 元の場所 = 'C:/Users/yutoi/Documents/kyudo/app/docs/legal';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const アプリの場所 = process.argv[2] || process.env.KYUDO_APP_DIR || path.resolve(__dirname, '../app');
+const 元の場所 = fs.existsSync(path.join(アプリの場所, 'docs', 'legal'))
+  ? path.join(アプリの場所, 'docs', 'legal')
+  : アプリの場所;
 const 対 = [
   { md: 'privacy-policy.md', html: 'privacy.html', 題: 'プライバシーポリシー' },
   { md: 'terms-of-service.md', html: 'terms.html', 題: '利用規約' },
 ];
 
 const 逃がす = (s) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const 安全なURL = (u) => {
+  const t = u.trim();
+  return /^(https?:\/\/|mailto:|\/|#)/i.test(t) ? t : null;
+};
 
 /** 行内の書式（**太字** と [文字](URL)）を直す */
 const 行の中 = (s) =>
   逃がす(s)
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+      const safe = 安全なURL(url);
+      if (!safe) return label;
+      const external = /^https?:\/\//i.test(safe);
+      return external
+        ? `<a href="${safe}" target="_blank" rel="noopener noreferrer">${label}</a>`
+        : `<a href="${safe}">${label}</a>`;
+    })
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
 /** Markdown を、ホームページの型の HTML に直す */
@@ -56,6 +72,12 @@ function 変換(md) {
     表を閉じる();
 
     if (!行.trim()) { 箇条書きを閉じる(); continue; }
+
+    if (/^\s*(?:---+|\*\*\*+|___+)\s*$/.test(行)) {
+      箇条書きを閉じる();
+      出.push('<hr>');
+      continue;
+    }
 
     const 見出し = 行.match(/^(#{1,4})\s+(.*)$/);
     if (見出し) {
@@ -113,14 +135,15 @@ const 日付たち = {};
 for (const x of 対) {
   const md = fs.readFileSync(path.join(元の場所, x.md), 'utf8');
   const 枠 = fs.readFileSync(x.html, 'utf8');
-  const 始 = 枠.indexOf('<main class="legal-page">');
+  const 開き = 枠.includes('<main id="main-content" class="legal-page">') ? '<main id="main-content" class="legal-page">' : '<main class="legal-page">';
+  const 始 = 枠.indexOf(開き);
   const 終 = 枠.indexOf('</main>');
   if (始 < 0 || 終 < 0) throw new Error(x.html + ': main が見つからない');
 
   // 1行目の見出しは題として使い、本文からは外す
   const 本文 = md.replace(/^#\s+.*\r?\n/, '');
   const 中身 = [
-    '<main class="legal-page">',
+    '<main id="main-content" class="legal-page">',
     '<h1>' + x.題 + '</h1>',
     '<p class="legal-updated">最終更新日: ' + 最終更新日(md, x.md) + '</p>',
     変換(本文),

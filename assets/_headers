@@ -1,10 +1,15 @@
 # X-XSS-Protection は 0（古いブラウザの XSS の見張りは誤作動のもとなので切る。2026-11-04）
+# CSP：読んでよいのは自分のサイトと Google Fonts だけ（2026-12-04。別の AI の案を、組み立てた版で何も止まらないと確かめて入れた）。
+# 'unsafe-inline' は、字体の読み込みの onload・検索向けの JSON-LD・vite の legacy の差し込みのため。
+# data: は vite の legacy が今のブラウザかを見分ける小さな script（data:text/javascript,…）のため。無いと見分けに失敗して古い向けの束を読む
 /*
   X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
   X-XSS-Protection: 0
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'
 
 # 静的アセット（JS, CSS, 画像, フォント）は長期強力キャッシュ
 /assets/*

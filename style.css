@@ -1109,6 +1109,13 @@ footer .copyright {
   color: var(--shiro);
 }
 
+/* 本文と「制定及び改定の履歴」の区切り（元の文書の ---。md-to-html.mjs が hr にする）。ほかの区切りの線と同じ淡い金 */
+.legal-page hr {
+  border: 0;
+  border-top: 1px solid var(--glass-border);
+  margin: 2.5rem 0 0.5rem;
+}
+
 .legal-notice {
   margin-top: 3rem;
   padding: 1.2rem 1.4rem;

@@ -74,9 +74,14 @@ async function なめらかに送る(p, 量, { 時間 = 900, x = 195, y = 422 } 
   await p.waitForTimeout(250);
 }
 
-/** 見せる() の間、絵を連写して .video-raw/<名>/ に置く（ファイル名に撮った時刻。まとめるときの 1 枚の長さになる） */
+/**
+ * 見せる() の間、絵を連写して .video-raw/<名>/ に置く（ファイル名に撮った時刻。まとめるときの 1 枚の長さになる）。
+ * 見せる(詰める) で、待ちの間（読み取り・AI の考え中）を { から, まで, 長さ }（秒・Date.now()/1000）で足すと、
+ * make-videos.mjs がその間を「長さ」秒に縮める（tsumeru.json）
+ */
 async function 連写して撮る(p, 名, 見せる) {
   const 絵 = [];
+  const 詰める = [];
   let 撮る中 = true;
   const 連写 = (async () => {
     while (撮る中) {
@@ -87,7 +92,7 @@ async function 連写して撮る(p, 名, 見せる) {
   })();
   try {
     await p.waitForTimeout(900);
-    await 見せる();
+    await 見せる(詰める);
     await p.waitForTimeout(1600);
   } finally {
     撮る中 = false;
@@ -99,7 +104,25 @@ async function 連写して撮る(p, 名, 見せる) {
   絵.forEach((一枚, 番) =>
     fs.writeFileSync(path.join(置き場, `${String(番).padStart(4, "0")}_${一枚.時.toFixed(3)}.jpg`), 一枚.中身),
   );
-  console.log(`  ✓ ${名}（絵 ${絵.length} 枚・${(絵.at(-1).時 - 絵[0].時).toFixed(1)} 秒）`);
+  if (詰める.length) fs.writeFileSync(path.join(置き場, "tsumeru.json"), JSON.stringify(詰める));
+  const 詰めた = 詰める.reduce((s, x) => s + Math.max(0, x.まで - x.から - x.長さ), 0);
+  console.log(`  ✓ ${名}（絵 ${絵.length} 枚・${(絵.at(-1).時 - 絵[0].時).toFixed(1)} 秒・待ちを ${詰めた.toFixed(1)} 秒詰める）`);
+}
+
+/** 中継（AI）への OPTIONS に返す許し */
+const 許す = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "POST, PUT, OPTIONS",
+  "access-control-allow-headers": "*",
+};
+
+/** 改善のための保存（中継の /hozon。写真と読んだ結果・AI のやり取り）は、撮影では送らずに手元で「受けた」と返す */
+async function 保存を止める(c) {
+  await c.route(/workers\.dev\/hozon/, (r) =>
+    r.request().method() === "OPTIONS"
+      ? r.fulfill({ status: 204, headers: 許す })
+      : r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"ok":true}' }),
+  );
 }
 
 // 記録表に並べる 5 人（右の大前から）と、1〜4 本目の ○×。○ は 1 回、× は 2 回押す
@@ -178,6 +201,102 @@ const 動画 = {};
     await 指で押す(p, p.getByText("高橋蒼", { exact: true }).first(), 1500);
     await 指で押す(p, p.getByText("日", { exact: true }).locator("visible=true").first(), 1300);
     await なめらかに送る(p, 560, { 時間: 1400 });
+  });
+};
+
+// 写真から読み取り：画像 → 紙の記録 → 板が2つ → 写真を選ぶ → 解析 → 確認 → 記録表に反映する。
+// 写真は app の docs/ocr-samples の板（名前の欄を塗った公開の見本。ホームページの board_photo の元）。
+// ○×は端末が本当に読む（この写真は 320 射のうち 318 が記録と合う・app の e2e/ocrTanmatsu.spec.mjs）。
+// 名前の読み取り（Gemini）だけは、撮影の団体の見本の名前を返す（写真の名前は塗ってあって読めない）。中継には何も送らない
+const 板の写真 = path.join(ここ, "..", "..", "..", "app", "docs", "ocr-samples", "PXL_20260906_081921509.jpg");
+動画.video_shashin = async (c, p) => {
+  const 名 = ((await 控えを読む(p)).members || []).map((m) => m.name).slice(0, 16);
+  if (名.length < 16) throw new Error("名簿が 16 人に足りない");
+  const 返事 = {
+    teams: [0, 1].map((i) => ({
+      name: "",
+      cellStyle: "2射",
+      tachiPeople: 4,
+      rows: 名.slice(i * 8, i * 8 + 8).map((n) => ({ name: n, roster: n, cells: Array(10).fill("") })),
+    })),
+  };
+  await 保存を止める(c);
+  await c.route(/workers\.dev\/v1beta\/|generativelanguage\.googleapis\.com/, (r) =>
+    r.request().method() === "OPTIONS"
+      ? r.fulfill({ status: 204, headers: 許す })
+      : r.fulfill({
+          status: 200,
+          contentType: "application/json",
+          headers: { "access-control-allow-origin": "*" },
+          body: JSON.stringify({ candidates: [{ content: { role: "model", parts: [{ text: JSON.stringify(返事) }] }, finishReason: "STOP" }] }),
+        }),
+  );
+  await p.waitForFunction(() => window.端末の読み取り != null, null, { timeout: 60_000 });
+  await p.waitForTimeout(1500);
+  await 連写して撮る(p, "video_shashin", async (詰める) => {
+    await 指で押す(p, p.getByText("画像", { exact: true }).first(), 1000);
+    await 指で押す(p, p.getByText("紙の記録", { exact: true }), 700);
+    await 指で押す(p, p.getByText("板が2つ（外側が大前）", { exact: true }), 700);
+    const 選ぶ = p.waitForEvent("filechooser");
+    await 指で押す(p, p.getByText("画像を選択", { exact: true }), 0);
+    await (await 選ぶ).setFiles(板の写真);
+    await p.getByText("1枚目", { exact: true }).waitFor({ timeout: 30_000 });
+    await p.waitForTimeout(1100);
+    await 指で押す(p, p.getByText("この画像で解析する", { exact: true }), 0);
+    const 待ち始め = Date.now() / 1000 + 0.9;
+    await p.getByText("記録表に反映する", { exact: true }).waitFor({ timeout: 180_000 });
+    詰める.push({ から: 待ち始め, まで: Date.now() / 1000, 長さ: 1.6 });
+    await p.waitForTimeout(1700);
+    await なめらかに送る(p, 430, { 時間: 1300, y: 600 });
+    await p.waitForTimeout(1000);
+    await 指で押す(p, p.getByText("記録表に反映する", { exact: true }), 2400);
+  });
+};
+
+// AI に聞く：履歴 → AI アシスタント → 例の「山田太郎さんの最近の調子は？」を押して入れる → 送る → 本物の AI の答え。
+// 中継へ聞くのはこの 1 問だけ（道具を使うと 2〜3 回の呼び出しになる。本番と枠を共有しているので夜に撮る）。
+// 改善のための保存（/hozon）は送らない。考え中の間は詰める
+動画.video_ai = async (c, p) => {
+  await 保存を止める(c);
+  const 中継 = { 待ち: 0, 見た: 0 };
+  const 中継か = (r) => /\/v1beta\//.test(r.url());
+  p.on("request", (r) => 中継か(r) && (中継.待ち++, 中継.見た++));
+  p.on("requestfinished", (r) => 中継か(r) && 中継.待ち--);
+  p.on("requestfailed", (r) => 中継か(r) && 中継.待ち--);
+  const 字の量 = () => p.evaluate(() => document.body.innerText.length);
+  await p.getByText("履歴", { exact: true }).first().click();
+  await p.waitForTimeout(2500);
+  await 連写して撮る(p, "video_ai", async (詰める) => {
+    await 指で押す(p, p.getByTestId("AIを開く"), 1500);
+    await 指で押す(p, p.getByText("山田太郎さんの最近の調子は？", { exact: true }), 900);
+    await 指で押す(p, p.getByTestId("AIに送る"), 0);
+    const 送った = Date.now() / 1000;
+    await p.waitForTimeout(1000);
+    const 前 = await 字の量();
+    // 答えの字が出始めるまで（「考え中...」「成績を集計中...」の間）
+    const 始め = Date.now();
+    while ((await 字の量()) < 前 + 20) {
+      if (Date.now() - 始め > 120_000) throw new Error("AI の答えが 2 分出てこない");
+      await p.waitForTimeout(200);
+    }
+    詰める.push({ から: 送った + 1.0, まで: Date.now() / 1000 - 0.1, 長さ: 1.4 });
+    // 呼び出しが全部終わり、字が 3 秒増えなくなるまで
+    let 量 = await 字の量();
+    let 変わった = Date.now();
+    while (!(中継.見た > 0 && 中継.待ち <= 0 && Date.now() - 変わった > 3000)) {
+      if (Date.now() - 始め > 180_000) throw new Error("AI の答えが 3 分で終わらない");
+      await p.waitForTimeout(250);
+      const 今 = await 字の量();
+      if (今 !== 量) (量 = 今), (変わった = Date.now());
+    }
+    console.log(`  中継の呼び出し ${中継.見た} 回`);
+    await p.waitForTimeout(1500);
+    // 答えの図まで送られて文が隠れるので、聞いた吹き出しが窓の上に来るところまで戻す（最後の絵に、問いと答えの文と図の頭が入る）
+    const 問い = await p.getByText("山田太郎さんの最近の調子は？", { exact: true }).last().boundingBox();
+    if (問い && 問い.y < 330) {
+      await なめらかに送る(p, 問い.y - 330, { 時間: 1400, y: 600 });
+      await p.waitForTimeout(2600);
+    }
   });
 };
 

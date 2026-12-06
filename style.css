@@ -131,8 +131,9 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
 /* 写真（板）を 1 枚の印画のように置き、読み取った記録表のスマホを右下に重ねる */
 .photo-fig { padding: 0; display: block; }
 .photo-fig .board { position: absolute; left: 30px; top: 44px; width: 76%; height: auto; border-radius: 10px; border: 6px solid #fff; box-shadow: 0 22px 44px -24px rgba(28, 44, 69, 0.35), 0 0 0 1px rgba(28, 44, 69, 0.06); transform: rotate(-1.5deg); }
-.photo-fig .phone.small { position: absolute; right: 30px; top: 150px; width: 186px; z-index: 1; padding: 8px; border-radius: 32px; }
-.photo-fig .phone.small img { border-radius: 25px; }
+/* スマホは画面の下まで見える高さに置く（読み取りの動画は、押すボタンが画面のいちばん下にある） */
+.photo-fig .phone.small { position: absolute; right: 30px; top: 58px; width: 186px; z-index: 1; padding: 8px; border-radius: 32px; }
+.photo-fig .phone.small img, .photo-fig .phone.small video { border-radius: 25px; }
 
 /* ── 紙・Excel と比べる ── */
 .table-wrap { border: 1px solid var(--line2); border-radius: 14px; overflow: hidden; background: var(--surface); }
@@ -244,7 +245,7 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
   .feat-fig .phone { width: 228px; }
   .feat-fig.low .phone { margin-top: -160px; }
   .photo-fig .board { left: 16px; top: 28px; width: 84%; border-width: 4px; }
-  .photo-fig .phone.small { width: 150px; right: 16px; top: 120px; }
+  .photo-fig .phone.small { width: 150px; right: 16px; top: 86px; }
   .steps { grid-template-columns: 1fr; gap: 36px; }
   .faq-head { position: static; }
   .qr { display: none; }

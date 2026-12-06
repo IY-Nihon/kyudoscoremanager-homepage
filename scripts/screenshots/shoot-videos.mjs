@@ -141,7 +141,7 @@ const 立ち = [
 async function 記録表を用意する(c, p) {
   const s = await 控えを読む(p);
   const 名簿 = s.members || [];
-  const archers = 立ち.map(([名], k) => {
+  const 人たち = 立ち.map(([名], k) => {
     const 人 = 名簿.find((m) => m.name === 名);
     if (!人) throw new Error("名簿に居ない: " + 名);
     return {
@@ -157,6 +157,14 @@ async function 記録表を用意する(c, p) {
       lastModified: Date.now(),
     };
   });
+  // 紙と同じ形に、チーム名の区切りと計・総計も置く（12/7 本人「計などを書いて」。並びは右から）
+  const 共通 = { marks: Array(8).fill(""), arrowLocations: Array(8).fill(""), lockedBlocks: {}, gender: "未設定", grade: 0, isGuest: false, lastModified: Date.now() };
+  const archers = [
+    { ...共通, id: "sep-a", name: "Aチーム", teamName: "Aチーム", marks: [], isSeparator: true, isTotalCalculator: false },
+    ...人たち,
+    { ...共通, id: "total-a", name: "計", isTotalCalculator: true, またぐ合計: false, isSeparator: false },
+    { ...共通, id: "total-all", name: "総計", isTotalCalculator: true, またぐ合計: true, isSeparator: false },
+  ];
   await p.evaluate(() => globalThis.__弓道の控えを書く?.());
   await c.addInitScript((archers) => {
     if (sessionStorage.getItem("撮影の記録表")) return;
@@ -165,6 +173,9 @@ async function 記録表を用意する(c, p) {
     if (!j.state) return;
     j.state.archers = archers;
     j.state.shotsPerRound = 8;
+    // 75%：区切り・5 人・計・総計が一度に入る（いちばん上の写しと同じ）
+    j.state.viewScale = 0.75;
+    j.state.表示の大きさを決めた = true;
     j.state.enableArrowLocation = false;
     j.state.自動ロックする = false;
     localStorage.setItem("archery-score-storage", JSON.stringify(j));

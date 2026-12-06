@@ -102,7 +102,8 @@ h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(2.2rem, 4vw, 
 .users-names { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; row-gap: 2px; font-size: 13.5px; color: var(--ink2); letter-spacing: 0.02em; }
 .users-names li { position: relative; padding: 0 14px; }
 .users-names li + li::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 11px; margin-top: -5px; background: var(--line2); }
-.users-more { color: var(--ink3); }
+.users-more { color: var(--ink3); padding-left: 2px !important; }
+.users-names li.users-more::before { display: none; }
 .users-when { font-size: 12px; }
 
 /* ── 区切り ── */
@@ -248,7 +249,8 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
   .feat.rev .feat-text { order: 0; }
   .feat { gap: 28px; padding: 40px 0; }
   .feat-fig { padding: 36px 0; }
-  .feat-fig .phone { width: 228px; }
+  /* スマホでは電話を画面の幅近くまで（12/7 本人：228px では動画の字が読めない） */
+  .feat-fig .phone { width: min(330px, calc(100vw - 48px)); }
 
   .photo-fig { padding: 0; height: 430px; }
   .photo-fig .board { left: 16px; top: 28px; width: 84%; border-width: 4px; }

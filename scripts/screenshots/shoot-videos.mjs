@@ -251,8 +251,19 @@ const 板の写真 = path.join(ここ, "..", "..", "..", "app", "docs", "ocr-sam
     await p.getByText("記録表に反映する", { exact: true }).waitFor({ timeout: 180_000 });
     詰める.push({ から: 待ち始め, まで: Date.now() / 1000, 長さ: 1.6 });
     await p.waitForTimeout(1700);
-    await なめらかに送る(p, 430, { 時間: 1300, y: 600 });
-    await p.waitForTimeout(1000);
+    // 1 つ目の立の終わり（記録表で「合計」の列が入る線と、2 つ目の立の見出し）が見えるところまで送る。
+    // 確認画面の目印（4 射ずつ・大前〜落・合計の線。アプリ 12/6）を見せるため
+    const 送る量 = await p
+      .getByText("ここに「合計」の列が入ります")
+      .first()
+      .evaluate((線) => {
+        let 箱 = 線.parentElement;
+        while (箱 && !(箱.scrollHeight > 箱.clientHeight + 20)) 箱 = 箱.parentElement;
+        const 枠 = 箱.getBoundingClientRect();
+        return Math.round(線.getBoundingClientRect().top - 枠.top - 枠.height * 0.6);
+      });
+    await なめらかに送る(p, 送る量, { 時間: 1600, y: 600 });
+    await p.waitForTimeout(1500);
     await 指で押す(p, p.getByText("記録表に反映する", { exact: true }), 2400);
   });
 };

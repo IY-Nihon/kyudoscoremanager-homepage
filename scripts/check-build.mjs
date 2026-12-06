@@ -29,6 +29,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { ページたち, 住所 } from './pages.mjs';
 
 const ここ = path.dirname(url.fileURLToPath(import.meta.url));
@@ -73,6 +74,42 @@ const 台 = http.createServer((req, res) => {
 await new Promise((r) => 台.listen(港, '127.0.0.1', r));
 
 let 誤り = 0;
+
+// 倉庫に入っていない物が、配る物に混ざっていないか（2026-12-06）。
+// assets/ は vite の publicDir で、中身が丸ごと dist に写される。gitignore した assets/未整理/ の画面写真 34 枚
+// （本番の団体 ID・部員の実名・個人 ID が写っていた）が、9/18 からずっと dist に入り、公開中のサイトで開けた。
+// 配るのは倉庫にある物だけ。公開してよい物は commit し、そうでない物は assets/ の外へ移す。
+// dist の物を 1 つずつ、倉庫の assets/ にあるか（vite が作るページの HTML と束ねた assets/ は除く）で見る
+{
+  const 根 = path.join(ここ, '..');
+  let 倉庫の物 = null;
+  try {
+    倉庫の物 = new Set(
+      execFileSync('git', ['ls-files', '-z', '--', 'assets'], { cwd: 根, encoding: 'utf8' })
+        .split('\0')
+        .filter(Boolean)
+        .map((f) => f.replace(/^assets\//, ''))
+    );
+  } catch {
+    console.log('（git が使えないので、倉庫に無い物の見張りは飛ばした）');
+  }
+  if (倉庫の物) {
+    const 混ざった = fs
+      .readdirSync(配信物, { recursive: true })
+      .map((f) => String(f).split(path.sep).join('/'))
+      .filter((f) => fs.statSync(path.join(配信物, f)).isFile())
+      .filter((f) => !f.startsWith('assets/') && !ページたち.includes(f))
+      .filter((f) => !倉庫の物.has(f));
+    if (混ざった.length) {
+      console.error(`✗ 倉庫に入っていない物が dist に入っている（${混ざった.length} 件）：${混ざった.slice(0, 6).join(', ')}`);
+      console.error('   assets/ の中身はそのまま公開される。公開してよい物は commit し、そうでない物は assets/ の外へ移す');
+      誤り++;
+    } else {
+      console.log('■ dist の物は、みな倉庫にある物');
+    }
+  }
+}
+
 // CHROMIUM_PATH を置くと、その Chromium で開く（playwright の版と入っているブラウザが合わない手元のため）
 const b = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 

@@ -180,7 +180,7 @@ for (const [名, 幅, 高] of [
   await c.close();
 }
 
-// ほかのページ（法務・404・読み物）も、拡張子なしの住所で開けるか（Cloudflare Pages と同じ。scripts/pages.mjs）
+// ほかのページ（法務・404）も、拡張子なしの住所で開けるか（Cloudflare Pages と同じ。scripts/pages.mjs）
 const p2 = await (await b.newContext()).newPage();
 for (const 道 of ページたち.filter((p) => p !== 'index.html').map(住所)) {
   const res = await p2.goto('http://127.0.0.1:' + 港 + 道, { waitUntil: 'domcontentloaded' });

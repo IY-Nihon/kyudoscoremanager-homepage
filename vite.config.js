@@ -26,9 +26,9 @@ export default defineConfig({
       // <script> の差し替えが行われない。その結果、配信物の index.html
       // から script.js が丸ごと落ち、サイトの JS が一切動かなくなる
       //（スクロールの演出が出ず、loading="lazy" の写真が永久に読み込まれない）。
-      // ページの一覧は scripts/pages.mjs（仕上げ・検査と同じ一覧）。名前は index・privacy・terms・notfound・guide-hit-rate など
+      // ページの一覧は scripts/pages.mjs（仕上げ・検査と同じ一覧）。名前は index・privacy・terms・notfound
       input: Object.fromEntries(
-        ページたち.map((ページ) => [ページ === '404.html' ? 'notfound' : ページ.replace(/\.html$/, '').replace(/\//g, '-'), ページ])
+        ページたち.map((ページ) => [ページ === '404.html' ? 'notfound' : ページ.replace(/\.html$/, ''), ページ])
       ),
     },
     cssCodeSplit: true,

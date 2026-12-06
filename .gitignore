@@ -13,8 +13,8 @@ Thumbs.db
 # ビルド物（Netlify などで作り直せる）
 dist/
 
-# 古い紹介ページ（KyudoScoreManagerLanding）から持ってきた未整理の画像。本番の団体 ID・部員の実名・個人 ID が写っていた。
-# assets/ は丸ごと公開されるので、2026-12-06 に kyudo/hakari/homepage-mi-seiri へ移した。assets/ に戻さない（scripts/check-build.mjs が見張る）
+# 古い紹介ページ（KyudoScoreManagerLanding）から持ってきた未整理の画像。公開しない。
+# assets/ は丸ごと公開されるので、2026-12-06 に倉庫の外へ移した。assets/ に戻さない（scripts/check-build.mjs が見張る）
 assets/未整理/
 
 # 動画の連写の絵（scripts/screenshots/shoot.mjs の video_*。make-videos.mjs で assets/video に mp4 にする）

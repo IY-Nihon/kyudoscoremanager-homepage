@@ -76,8 +76,7 @@ await new Promise((r) => 台.listen(港, '127.0.0.1', r));
 let 誤り = 0;
 
 // 倉庫に入っていない物が、配る物に混ざっていないか（2026-12-06）。
-// assets/ は vite の publicDir で、中身が丸ごと dist に写される。gitignore した assets/未整理/ の画面写真 34 枚
-// （本番の団体 ID・部員の実名・個人 ID が写っていた）が、9/18 からずっと dist に入り、公開中のサイトで開けた。
+// assets/ は vite の publicDir で、中身が丸ごと dist に写される。gitignore した物も例外ではない。
 // 配るのは倉庫にある物だけ。公開してよい物は commit し、そうでない物は assets/ の外へ移す。
 // dist の物を 1 つずつ、倉庫の assets/ にあるか（vite が作るページの HTML と束ねた assets/ は除く）で見る
 {

@@ -315,6 +315,114 @@ const 板の写真 = path.join(ここ, "..", "..", "..", "app", "docs", "ocr-sam
   });
 };
 
+// 出欠：出欠 → 練習日設定 → 予定表の写真を選ぶ → 本物の AI が読む → これらを保存する → カレンダーに練習日が入る → 出席統計（12/7 本人）。
+// 予定表は make-yoteihyou.mjs の絵（撮影の団体の 2026 年 8 月の練習日と同じ火・木・土の 13 日）。撮る前に 8 月の練習日を外しておき、
+// 読んだ結果で入れ直す（読んだ日が 13 日と違えば保存せず、外した日を戻して止める）。中継へ聞くのはこの 1 回（本番と枠を共有しているので夜に撮る）。
+// 改善のための保存（/hozon）は送らない。読み取り中の間は詰める
+const 予定表の写真 = path.join(ここ, "yoteihyou-2026-08.png");
+const 八月の練習日 = [1, 4, 6, 8, 11, 13, 15, 18, 20, 22, 25, 27, 29];
+const 写す月 = "2026年 8月";
+async function 月を合わせる(p) {
+  for (let 回 = 0; 回 < 24; 回++) {
+    if (await p.getByText(写す月, { exact: true }).count()) return;
+    await p.getByLabel("前の月へ").first().click();
+    await p.waitForTimeout(400);
+  }
+  throw new Error(写す月 + " まで戻れませんでした");
+}
+const 練習日数 = async (p) => Number(((await p.getByText(/^\d+ 日$/).first().textContent()) || "").replace(/\D/g, ""));
+/** カレンダーのその日のマスの真ん中（曜日の並びの下のマス） */
+const 日のマス = (p, 日) =>
+  p.evaluate((日) => {
+    const 枠 = [...document.querySelectorAll("div")]
+      .filter((d) => (d.innerText || "").startsWith("日\n月\n火\n水\n木\n金\n土\n"))
+      .sort((a, b) => a.innerText.length - b.innerText.length)[0];
+    const 字 = 枠 && [...枠.querySelectorAll("div")].find((d) => d.children.length === 0 && d.textContent.trim() === String(日));
+    if (!字) return null;
+    const r = 字.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  }, 日);
+/** 8 月の練習日を全部外す（入っていなかった日は押し直して元に戻す） */
+async function 八月を空にする(p) {
+  for (const 日 of 八月の練習日) {
+    const 前 = await 練習日数(p);
+    const 所 = await 日のマス(p, 日);
+    if (!所) throw new Error(`カレンダーに ${日} 日が無い`);
+    await p.mouse.click(所.x, 所.y);
+    await p.waitForTimeout(700);
+    if ((await 練習日数(p)) > 前) {
+      await p.mouse.click(所.x, 所.y);
+      await p.waitForTimeout(700);
+    }
+  }
+}
+/** 外した 8 月の練習日を入れ直す（読み取りがうまくいかなかったとき） */
+async function 八月を戻す(p) {
+  for (const 日 of 八月の練習日) {
+    const 前 = await 練習日数(p);
+    const 所 = await 日のマス(p, 日);
+    await p.mouse.click(所.x, 所.y);
+    await p.waitForTimeout(700);
+    if ((await 練習日数(p)) < 前) {
+      await p.mouse.click(所.x, 所.y);
+      await p.waitForTimeout(700);
+    }
+  }
+}
+動画.video_shukketsu = async (c, p) => {
+  await 保存を止める(c);
+  await p.getByText("出欠", { exact: true }).first().click();
+  await p.waitForTimeout(1500);
+  await p.getByText("練習日設定", { exact: true }).click();
+  await p.waitForTimeout(1200);
+  await 月を合わせる(p);
+  await p.getByText(/月の練習日数/).waitFor({ timeout: 15_000 });
+  await 八月を空にする(p);
+  if ((await 練習日数(p)) !== 0) throw new Error("8 月の練習日を外しきれない");
+  // 撮るのは出席統計の画面から
+  await p.getByText("出席統計", { exact: true }).click();
+  await p.waitForTimeout(1500);
+  let 読んだ日 = null;
+  try {
+    await 連写して撮る(p, "video_shukketsu", async (詰める) => {
+      await 指で押す(p, p.getByText("練習日設定", { exact: true }), 1200);
+      const 選ぶ = p.waitForEvent("filechooser");
+      await 指で押す(p, p.getByText("ファイルを選択", { exact: true }), 0);
+      await (await 選ぶ).setFiles(予定表の写真);
+      const 待ち始め = Date.now() / 1000 + 0.9;
+      await p.getByText("これらを保存する", { exact: true }).waitFor({ timeout: 180_000 });
+      詰める.push({ から: 待ち始め, まで: Date.now() / 1000, 長さ: 1.6 });
+      読んだ日 = await p.evaluate(() => (document.body.innerText.match(/2026[-\/年]\s*0?8[-\/月]\s*\d{1,2}/g) || []).length);
+      await p.waitForTimeout(1800);
+      await 指で押す(p, p.getByText("これらを保存する", { exact: true }), 1800);
+      if ((await 練習日数(p)) !== 八月の練習日.length) throw new Error(`読んだ練習日が ${await 練習日数(p)} 日（13 日のはず）`);
+      await 指で押す(p, p.getByText("出席統計", { exact: true }), 1600);
+      await p.getByText(/^\d+\.\d%$/).first().waitFor({ timeout: 30_000 });
+      await p.waitForTimeout(1200);
+      await なめらかに送る(p, 260, { 時間: 1400, y: 600 });
+      await p.waitForTimeout(1200);
+    });
+  } catch (e) {
+    // うまくいかなかったら、外した 8 月の練習日を戻す（ほかの写真と出席率がずれないように）
+    await p.getByText("練習日設定", { exact: true }).click().catch(() => {});
+    await p.waitForTimeout(1200);
+    if ((await 練習日数(p).catch(() => -1)) !== 八月の練習日.length) await 八月を戻す(p).catch(() => {});
+    throw e;
+  }
+  console.log(`  読み取りの一覧に 8 月の日付が ${読んだ日} 個・保存して 8 月の練習日は ${八月の練習日.length} 日`);
+};
+
+/**
+ * 流れの確かめだけをするとき（OTAMESHI=1）。アプリのお試しモードで入る（ログインしない・雲へ送らない。予定表の読み取りは見本の答え）。
+ * 撮った絵は本物ではないので、確かめたら消す
+ */
+async function お試しで入る(c, p) {
+  await c.addInitScript(() => sessionStorage.setItem("kyudo-otameshi", "大学"));
+  await p.goto("http://127.0.0.1:8091/");
+  await p.getByText("スキップ", { exact: true }).click({ timeout: 60_000 });
+  await p.waitForTimeout(1500);
+}
+
 const 頼まれ = process.argv.slice(2);
 const b = await chromium.launch();
 for (const [名, 撮る] of Object.entries(動画)) {
@@ -322,7 +430,8 @@ for (const [名, 撮る] of Object.entries(動画)) {
   const c = await 器を作る(b);
   const p = await c.newPage();
   try {
-    await 団体で入る(p);
+    if (process.env.OTAMESHI) await お試しで入る(c, p);
+    else await 団体で入る(p);
     await 撮る(c, p);
   } catch (e) {
     console.log("  × " + 名 + " : " + String(e).split("\n")[0].slice(0, 200));

@@ -18,7 +18,7 @@ import sharp from "sharp";
 const ここ = path.dirname(url.fileURLToPath(import.meta.url));
 const 元 = process.env.VIDEO_RAW || path.join(ここ, ".video-raw");
 const 先 = path.join(ここ, "..", "..", "assets", "video");
-const 幅 = 600;
+const 幅 = 780; // 連写の絵のまま縮めない（12/7 本人「画質悪くて読めない」。600 に縮め crf 24 だと細い字がにじんでいた）
 // 早送り（押す間の待ちを詰める。撮るときの連写で、押すのが実際より少し遅くなる）
 const 速さ = { video_kiroku: 1.25 };
 // 頭に置く絵（その秒数）。出欠は、読ませる予定表をはじめに見せる（ファイルを選ぶ窓は撮れないので。12/7 本人「予定表の写真から」）
@@ -74,7 +74,7 @@ for (const 名 of 名たち) {
       // ふつうの幅として映すので、薄い灰色（タブの地・見出しの行・名前の行）が白に飛んでいた（12/7 本人「白飛びしてる」）。
       // ふつうの幅（tv）・BT.709 に直して、印も付ける
       "-vf", `setpts=PTS/${速さ[名] || 1},scale=${幅}:-2:flags=lanczos:in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,fps=30,format=yuv420p`,
-      "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", "24",
+      "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", "18",
       "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
       "-movflags", "+faststart", "-an",
       出,

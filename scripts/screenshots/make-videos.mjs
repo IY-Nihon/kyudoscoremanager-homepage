@@ -57,9 +57,13 @@ for (const 名 of 名たち) {
     [
       "-y", "-loglevel", "error",
       "-safe", "0", "-f", "concat", "-i", 台帳,
-      "-vf", `setpts=PTS/${速さ[名] || 1},scale=${幅}:-2:flags=lanczos,fps=30`,
+      // 連写の jpg は「全域」の色（yuvj420p）。そのまま H.264 にすると全域の印のまま出て、Windows の Chrome・Edge は
+      // ふつうの幅として映すので、薄い灰色（タブの地・見出しの行・名前の行）が白に飛んでいた（12/7 本人「白飛びしてる」）。
+      // ふつうの幅（tv）・BT.709 に直して、印も付ける
+      "-vf", `setpts=PTS/${速さ[名] || 1},scale=${幅}:-2:flags=lanczos:in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,fps=30,format=yuv420p`,
       "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", "24",
-      "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an",
+      "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+      "-movflags", "+faststart", "-an",
       出,
     ],
     { stdio: "inherit" },

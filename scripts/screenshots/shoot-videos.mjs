@@ -232,9 +232,10 @@ const 板の写真 = path.join(ここ, "..", "..", "..", "app", "docs", "ocr-sam
         }),
   );
   await p.waitForFunction(() => window.端末の読み取り != null, null, { timeout: 60_000 });
-  // 記録表の表示は 50%（反映したあとに 16 人ぶんが広く見えるように。12/6 本人）。撮る前に合わせておく
+  // 記録表の表示は 75%。撮る前に合わせておく（12/6 本人：50% は字が小さくて読みづらい。100% は 4 人ぶんしか見えない。
+  // 75% なら 1 立と合計の列が読める大きさで入る。図の電話は幅 186px と小さいので、これより縮めない）
   await p.getByText("表示", { exact: true }).first().click();
-  await p.getByText("50%", { exact: true }).first().click();
+  await p.getByText("75%", { exact: true }).first().click();
   await p.waitForTimeout(1500);
   await 連写して撮る(p, "video_shashin", async (詰める) => {
     await 指で押す(p, p.getByText("画像", { exact: true }).first(), 1000);

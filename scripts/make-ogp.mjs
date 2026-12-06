@@ -16,7 +16,7 @@
  * SNS が想定している寸法（およそ 1.91:1）。ここから外れると、相手の側で勝手に切られ、字が欠ける。
  *
  * ■ 書いてよいこと
- * 絵に書けるのは、ページの最初の画面に書いてあることだけ（見出し「お金も、インストールも、いりません。」と 3 つの約束）。
+ * 絵に書けるのは、ページの最初の画面に書いてあることだけ（見出し「弓道部の的中記録を、部員みんなのスマホで。」（12/6 本人が選んだ）と 3 つの約束）。
  * SNS に貼る絵は最初に目に入るので、ここでの言い過ぎはそのまま「話が違う」になる。
  *
  * ■ 作りの考え方
@@ -48,7 +48,7 @@ const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
   .名 { display:flex; align-items:center; gap:14px; font-size:27px; font-weight:700; color:var(--navy); letter-spacing:0.04em; }
   .名 img { width:46px; height:46px; border-radius:11px; }
   .名 small { font-size:19px; font-weight:700; color:var(--kin-ink); letter-spacing:0.1em; margin-left:6px; }
-  h1 { margin-top:34px; font-family:'Shippori Mincho', serif; font-weight:700; font-size:66px; line-height:1.3; color:var(--ink); letter-spacing:0.02em; }
+  h1 { margin-top:34px; font-family:'Shippori Mincho', serif; font-weight:700; font-size:56px; line-height:1.45; white-space:nowrap; color:var(--ink); letter-spacing:0.02em; }
   .約束 { position:absolute; left:78px; bottom:58px; display:flex; gap:32px; }
   .約束 b { display:block; font-family:'Shippori Mincho', serif; font-size:31px; font-weight:700; color:var(--kin); letter-spacing:0.02em; }
   .約束 span { display:block; margin-top:4px; font-size:17px; font-weight:500; color:var(--ink2); }
@@ -60,7 +60,7 @@ const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
   <div class="的"></div><div class="線"></div>
   <div class="左">
     <p class="名"><img src="${印}" alt="">弓道部的中ノート<small>弓道部の記録アプリ</small></p>
-    <h1>お金も、<br>インストールも、<br>いりません。</h1>
+    <h1>弓道部の的中記録を、<br>部員みんなのスマホで。</h1>
   </div>
   <div class="約束">
     <div><b>0円</b><span>ずっと無料・課金なし</span></div>
@@ -75,7 +75,7 @@ const p = await b.newPage({ viewport: { width: 幅, height: 高さ }, deviceScal
 await p.setContent(html, { waitUntil: 'networkidle' });
 const 字がそろった = await p.evaluate(async () => {
   await document.fonts.ready;
-  return document.fonts.check('700 66px "Shippori Mincho"', 'いりません') && document.fonts.check('700 27px "Noto Sans JP"', '弓道部的中ノート');
+  return document.fonts.check('700 56px "Shippori Mincho"', '弓道部の的中記録') && document.fonts.check('700 27px "Noto Sans JP"', '弓道部的中ノート');
 });
 if (!字がそろった) {
   console.error('停止：書体（しっぽり明朝・Noto Sans JP）が読めていません。ネットにつながっているか確かめてください');

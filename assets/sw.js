@@ -35,6 +35,8 @@ self.addEventListener('fetch', (event) => {
   // Google Fonts や外部アナリティクスは通常取得
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  // 動画はブラウザに直接取らせる（部分ずつの読み込みを中継すると Safari で流れないことがある・大きいので控えない）
+  if (event.request.destination === 'video' || url.pathname.startsWith('/video/')) return;
 
   event.respondWith(
     fetch(event.request)

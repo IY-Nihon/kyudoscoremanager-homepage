@@ -1,0 +1,109 @@
+/**
+ * 検証環境の撮影用の団体（100010）に入って撮る道具の共通部分（shoot-attendance.mjs・shoot-videos.mjs）。
+ *
+ * 試しの口座のパスワードは、環境変数 STG_TEST_PASSWORD か、アプリの .env.development.local の
+ * STG_TEST_PASSWORD の行から読む（公開の倉庫なので、ここには書かない）
+ */
+import fs from "node:fs";
+import path from "node:path";
+import url from "node:url";
+
+const ここ = path.dirname(url.fileURLToPath(import.meta.url));
+export const 港 = 8091;
+export const 団体 = "100010";
+
+export function パスワードを読む() {
+  if (process.env.STG_TEST_PASSWORD) return process.env.STG_TEST_PASSWORD;
+  const 道 = path.join(ここ, "..", "..", "..", "app", ".env.development.local");
+  const 中身 = fs.existsSync(道) ? fs.readFileSync(道, "utf8") : "";
+  const 値 = (中身.match(/^STG_TEST_PASSWORD=(.+)$/m) || [])[1];
+  if (!値) {
+    console.error(
+      "停止：試しの口座のパスワードがありません（STG_TEST_PASSWORD か、app/.env.development.local）",
+    );
+    process.exit(1);
+  }
+  return 値.trim();
+}
+
+// お知らせの窓が割り込まないよう、いまの版を配信物から読む（shoot.mjs と同じ読み方）
+export async function お知らせの版を読む() {
+  try {
+    const html = await (await fetch("http://127.0.0.1:" + 港 + "/")).text();
+    const 束 = (html.match(/AppEntry-[a-f0-9]+\.js/) || [])[0];
+    if (!束) return null;
+    const js = await (
+      await fetch("http://127.0.0.1:" + 港 + "/_expo/static/js/web/" + 束)
+    ).text();
+    // 束に検証環境の接続先が入っているか。本番向けの束では、撮影用の団体に入れない
+    if (!js.includes("kyudoscoremanager-stg")) {
+      console.error(
+        "停止：8091 番の束が検証環境向けではありません（npm run build:stg で書き出す）",
+      );
+      process.exit(1);
+    }
+    const 版たち = [...js.matchAll(/\b(\d{4}-\d{2}-\d{2}-\d{2})\b/g)].map(
+      (m) => m[1],
+    );
+    return 版たち.length ? 版たち.sort().at(-1) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 端末の控え（店）の中身。e2e と同じく __弓道の控え があればそちらを読む */
+export const 控えを読む = (p) =>
+  p.evaluate(() => {
+    try {
+      return (
+        JSON.parse(
+          (globalThis.__弓道の控え?.() ??
+            localStorage.getItem("archery-score-storage")) ||
+            "{}",
+        ).state || {}
+      );
+    } catch {
+      return {};
+    }
+  });
+
+/** 撮る頁の器。初回の案内とお知らせの窓が撮影に割り込まないよう、既読にしておく */
+export async function 器を作る(b) {
+  const お知らせの版 = (await お知らせの版を読む()) || "9999-12-31-99";
+  const c = await b.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    locale: "ja-JP",
+    timezoneId: "Asia/Tokyo",
+  });
+  await c.addInitScript((版) => {
+    localStorage.setItem("tutorialDoneVersion", "2026-08-13-01");
+    localStorage.setItem("whatsNewDismissedVersion", 版);
+    localStorage.setItem("whatsNewLastSeenVersion", 版);
+  }, お知らせの版);
+  return c;
+}
+
+/** 団体でログインして、起動の全件の読み込み（名簿・記録）が終わるまで待つ */
+export async function 団体で入る(p) {
+  await p.goto("http://127.0.0.1:" + 港 + "/");
+  const 番号欄 = p.getByPlaceholder("例: 123456", { exact: true });
+  await 番号欄.waitFor({ state: "visible", timeout: 60_000 });
+  await 番号欄.fill(団体);
+  await p.locator('input[type="password"]').first().fill(パスワードを読む());
+  await p.getByText("ログイン", { exact: true }).click();
+  const 始め = Date.now();
+  for (;;) {
+    const s = await 控えを読む(p);
+    if (s.activeGroupId && (s.全部そろえた時刻 || 0) > 0) {
+      console.log(
+        `  団体${団体}：名簿${(s.members || []).length}人・記録${(s.sessions || []).length}件`,
+      );
+      break;
+    }
+    if (Date.now() - 始め > 90_000)
+      throw new Error("ログインか読み込みが終わりませんでした");
+    await p.waitForTimeout(500);
+  }
+  await p.waitForTimeout(2000);
+}

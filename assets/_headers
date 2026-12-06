@@ -18,6 +18,10 @@
 /optimized/*
   Cache-Control: public, max-age=31536000, immutable
 
+# 動画（住所に中身の印 ?v= が付く。撮り直せば別の住所になる）
+/video/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # HTML、サイトマップ、robots.txt は常に最新確認（キャッシュ事故防止）
 /*.html
   Cache-Control: public, max-age=0, must-revalidate

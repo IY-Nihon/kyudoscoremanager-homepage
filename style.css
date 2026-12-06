@@ -88,7 +88,7 @@ h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(2.2rem, 4vw, 
 
 .stage { position: relative; height: 640px; }
 .phone { background: #fff; border-radius: 40px; padding: 10px; border: 1px solid rgba(28, 44, 69, 0.08); box-shadow: 0 44px 80px -30px rgba(28, 44, 69, 0.28), 0 16px 34px -18px rgba(28, 44, 69, 0.14); }
-.phone img { border-radius: 31px; width: 100%; aspect-ratio: 780 / 1688; object-fit: cover; object-position: top; }
+.phone img, .phone video { display: block; border-radius: 31px; width: 100%; height: auto; aspect-ratio: 780 / 1688; object-fit: cover; object-position: top; background: #fff; }
 .stage .phone { position: absolute; }
 .stage .front { width: 282px; right: 4%; top: 6px; z-index: 2; }
 .stage .back { width: 240px; right: 45%; top: 92px; z-index: 1; }

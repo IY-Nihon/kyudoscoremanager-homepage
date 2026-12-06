@@ -16,3 +16,6 @@ dist/
 # 古い紹介ページ（KyudoScoreManagerLanding）から持ってきた未整理の画像。
 # アプリの画面写真で、公開するか決めていないので倉庫には入れない
 assets/未整理/
+
+# 動画の連写の絵（scripts/screenshots/shoot.mjs の video_*。make-videos.mjs で assets/video に mp4 にする）
+scripts/screenshots/.video-raw/

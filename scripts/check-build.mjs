@@ -48,6 +48,7 @@ const 型 = {
   '.avif': 'image/avif',
   '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
+  '.mp4': 'video/mp4',
   '.ico': 'image/x-icon',
   '.json': 'application/json',
   '.webmanifest': 'application/manifest+json',
@@ -125,6 +126,10 @@ for (const [名, 幅, 高] of [
       壊れ: imgs
         .filter((i) => !(i.naturalWidth > 0) && i.getBoundingClientRect().height > 0)
         .map((i) => (i.getAttribute('src') || '').split('/').pop()),
+      動画: [...document.querySelectorAll('video')].map((v) => ({
+        src: v.querySelector('source')?.getAttribute('src') || '',
+        poster: v.getAttribute('poster') || '',
+      })),
       演出が動いた: document.querySelectorAll('.fade-up.visible').length,
       演出の総数: document.querySelectorAll('.fade-up').length,
       ローディングが消えた:
@@ -135,6 +140,19 @@ for (const [名, 幅, 高] of [
   console.log(`■ ${名}（${幅}x${高}）`);
   console.log(`   写真 ${r.画像数} 枚 / 出なかった ${r.壊れ.length} 枚`);
   console.log(`   スクロールの演出 ${r.演出が動いた}/${r.演出の総数}`);
+  // 動画と止まっているときの絵が届くか（Playwright の Chromium は H.264 を流せないので、流れるかは見ない）
+  const 動画の誤り = [];
+  for (const { src, poster } of r.動画) {
+    for (const 道 of [src, poster]) {
+      const 返事 = 道 ? await fetch('http://127.0.0.1:' + 港 + 道).catch(() => null) : null;
+      if (!返事 || 返事.status !== 200) 動画の誤り.push(道 || '（住所なし）');
+    }
+  }
+  if (r.動画.length) console.log(`   動画 ${r.動画.length} 本 / 届かない ${動画の誤り.length}`);
+  if (動画の誤り.length) {
+    console.error(`   ✗ 届かない動画・絵: ${動画の誤り.join(', ')}`);
+    誤り++;
+  }
 
   if (r.壊れ.length) {
     console.error(`   ✗ 画面に出ているのに読めない写真: ${r.壊れ.join(', ')}`);

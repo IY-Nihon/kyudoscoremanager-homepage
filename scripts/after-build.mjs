@@ -34,7 +34,7 @@ function ファイルの印(道) {
 /** 名前にハッシュの入らない、ページから指す画像・控え（vite の束 /assets/ はもう名前にハッシュがある） */
 const 印を付けるか = (道) =>
   道.startsWith('/') && !道.startsWith('//') && !道.startsWith('/assets/') && !道.includes('?') &&
-  /\.(png|jpe?g|webp|avif|svg|ico|gif)$/i.test(道);
+  /\.(png|jpe?g|webp|avif|svg|ico|gif|mp4)$/i.test(道);
 
 /** 1 つの住所に印を付ける */
 function 印を付ける(道) {

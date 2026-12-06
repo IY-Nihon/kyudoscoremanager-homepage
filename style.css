@@ -95,7 +95,13 @@ h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(2.2rem, 4vw, 
 
 /* ── 使っている部 ── */
 .users { border-top: 1px solid var(--line2); border-bottom: 1px solid var(--line2); background: var(--pearl); }
-.users p { text-align: center; padding: 22px 0; font-family: var(--serif); font-weight: 700; font-size: clamp(16px, 1.6vw, 19px); letter-spacing: 0.04em; }
+.users .wrap { padding-top: 22px; padding-bottom: 20px; text-align: center; }
+.users-lead { font-family: var(--serif); font-weight: 700; font-size: clamp(16px, 1.6vw, 19px); letter-spacing: 0.04em; }
+.users-names { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; row-gap: 2px; font-size: 13.5px; color: var(--ink2); letter-spacing: 0.02em; }
+.users-names li { position: relative; padding: 0 14px; }
+.users-names li + li::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 11px; margin-top: -5px; background: var(--line2); }
+.users-more { color: var(--ink3); }
+.users-when { font-size: 12px; }
 .users-num { font-size: 1.6em; color: var(--kin-ink); margin-right: 0.1em; vertical-align: -0.06em; }
 
 /* ── 区切り ── */
@@ -255,4 +261,9 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
 }
 @media (max-width: 380px) {
   .facts { grid-template-columns: 1fr 1fr; row-gap: 14px; }
+}
+@media (max-width: 560px) {
+  /* 名前は 1 行ずつ（折り返した行の頭に区切りの線が出ないように） */
+  .users-names { flex-direction: column; row-gap: 1px; }
+  .users-names li + li::before { display: none; }
 }

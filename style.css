@@ -104,7 +104,6 @@ h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(2.2rem, 4vw, 
 .users-names li + li::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 11px; margin-top: -5px; background: var(--line2); }
 .users-more { color: var(--ink3); }
 .users-when { font-size: 12px; }
-.users-num { font-size: 1.6em; color: var(--kin-ink); margin-right: 0.1em; vertical-align: -0.06em; }
 
 /* ── 区切り ── */
 .sep { position: relative; height: 1px; background: var(--line2); }
@@ -127,11 +126,11 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
 .num b { font-family: var(--serif); font-size: 26px; color: var(--kin); font-weight: 600; letter-spacing: 0.04em; }
 .feat h3 { margin: 14px 0 16px; }
 .feat-text p:not(.num) { color: var(--ink2); line-height: 2; max-width: 29em; font-size: 15.5px; }
-.feat-fig { position: relative; background: var(--pearl); border: 1px solid var(--line); border-radius: 16px; padding: 44px 0 0; display: flex; justify-content: center; align-items: flex-start; height: 470px; overflow: hidden; }
+.feat-fig { position: relative; background: var(--pearl); border: 1px solid var(--line); border-radius: 16px; padding: 44px 0; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; }
 .feat-fig .phone { width: 262px; flex: none; }
-.feat-fig.low .phone { margin-top: -190px; }
+/* 電話は枠の中に全部入れる（12/7 本人「枠に入ってない」。前は枠の高さを決めて下を切っていた） */
 /* 写真（板）を 1 枚の印画のように置き、読み取った記録表のスマホを右下に重ねる */
-.photo-fig { padding: 0; display: block; }
+.photo-fig { padding: 0; display: block; height: 490px; } /* 中身は重ねて置くので高さを決める（小さい電話が下まで入る高さ） */
 .photo-fig .board { position: absolute; left: 30px; top: 44px; width: 76%; height: auto; border-radius: 10px; border: 6px solid #fff; box-shadow: 0 22px 44px -24px rgba(28, 44, 69, 0.35), 0 0 0 1px rgba(28, 44, 69, 0.06); transform: rotate(-1.5deg); }
 /* スマホは画面の下まで見える高さに置く（読み取りの動画は、押すボタンが画面のいちばん下にある） */
 .photo-fig .phone.small { position: absolute; right: 30px; top: 58px; width: 186px; z-index: 1; padding: 8px; border-radius: 32px; }
@@ -248,9 +247,10 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
   .stage .back { display: none; }
   .feat.rev .feat-text { order: 0; }
   .feat { gap: 28px; padding: 40px 0; }
-  .feat-fig { height: 400px; padding-top: 36px; }
+  .feat-fig { padding: 36px 0; }
   .feat-fig .phone { width: 228px; }
-  .feat-fig.low .phone { margin-top: -160px; }
+
+  .photo-fig { padding: 0; height: 430px; }
   .photo-fig .board { left: 16px; top: 28px; width: 84%; border-width: 4px; }
   .photo-fig .phone.small { width: 150px; right: 16px; top: 86px; }
   .steps { grid-template-columns: 1fr; gap: 36px; }
@@ -260,12 +260,14 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
   .table-wrap { border: 0; background: transparent; border-radius: 0; overflow: visible; }
   .compare, .compare tbody, .compare tr, .compare th, .compare td { display: block; width: auto; }
   .compare thead { display: none; }
-  .compare tr { background: var(--surface); border: 1px solid var(--line2); border-radius: 12px; margin-bottom: 14px; overflow: hidden; }
-  .compare tbody th { width: auto; padding: 14px 18px 4px; border: 0; font-size: 17px; }
-  .compare td { padding: 8px 18px 10px; border: 0; font-size: 14px; }
+  /* 項目ごとのカード。左に紙・Excel（これまで・薄い字）、右に的中ノート（金の地）を並べ、間に ▶（12/7 本人「比べているかわからない」） */
+  .compare tr { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface); border: 1px solid var(--line2); border-radius: 12px; margin-bottom: 14px; overflow: hidden; }
+  .compare tbody th { grid-column: 1 / 3; width: auto; padding: 14px 18px 4px; border: 0; font-size: 17px; }
+  .compare td { grid-column: 1; padding: 6px 12px 8px 18px; border: 0; font-size: 13px; color: var(--ink3); }
   .compare td::before { content: attr(data-label); display: block; font-size: 11.5px; font-weight: 700; color: var(--ink3); letter-spacing: 0.04em; margin-bottom: 2px; }
-  .compare .ours { width: auto; margin: 6px 10px 12px; border-radius: 9px; padding: 12px 14px; }
+  .compare .ours { grid-column: 2; grid-row: 2 / 4; position: relative; width: auto; margin: 6px 10px 12px 4px; border-radius: 9px; padding: 12px 14px; font-size: 14px; color: var(--ink); }
   .compare .ours::before { color: var(--kin-ink); }
+  .compare .ours::after { content: ""; position: absolute; left: -10px; top: 50%; border: 6px solid transparent; border-left-color: var(--kin); transform: translateY(-50%); }
 }
 @media (max-width: 380px) {
   .facts { grid-template-columns: 1fr 1fr; row-gap: 14px; }

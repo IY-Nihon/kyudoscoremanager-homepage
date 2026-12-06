@@ -1,14 +1,12 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { ページたち } from './pages.mjs';
 
 // このファイルの 1 つ上（homepage）を見る。置き場を移しても動くよう決め打ちしない（9/18 の整理で Downloads から移って落ちていた）
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REQUIRED_FILES = [
-  'index.html',
-  'privacy.html',
-  'terms.html',
-  '404.html',
+  ...ページたち,
   'style.css',
   'script.js',
   'assets/site.webmanifest',
@@ -39,7 +37,7 @@ REQUIRED_FILES.forEach(file => {
 });
 
 // 2. HTML ファイル検証
-const htmlFiles = ['index.html', 'privacy.html', 'terms.html', '404.html'];
+const htmlFiles = ページたち;
 
 htmlFiles.forEach(file => {
   console.log(`\n--- 2. Validating ${file} ---`);
@@ -66,10 +64,13 @@ htmlFiles.forEach(file => {
   while ((linkMatch = linkRegex.exec(content)) !== null) {
     const href = linkMatch[1];
     if (href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('http')) continue;
-    const filePart = href.split('#')[0].replace(/^\//, '');
-    if (filePart && filePart !== '') {
+    // 住所は拡張子なしで書く（/privacy → privacy.html）。/ で始まらないものは、そのページの置き場から見る
+    const 素 = href.split('#')[0].split('?')[0];
+    const filePart = 素.startsWith('/') ? 素.replace(/^\//, '') : path.posix.join(path.posix.dirname(file), 素);
+    if (filePart && filePart !== '' && filePart !== '.') {
+      const 候補 = [filePart, filePart + '.html', path.posix.join(filePart, 'index.html'), path.posix.join('assets', filePart)];
       const targetPath = path.join(ROOT_DIR, filePart);
-      if (!fs.existsSync(targetPath)) {
+      if (!候補.some((c) => fs.existsSync(path.join(ROOT_DIR, c)))) {
         console.error(`  ❌ Broken link in ${file}: ${href} (target ${targetPath} not found)`);
         errors++;
       }

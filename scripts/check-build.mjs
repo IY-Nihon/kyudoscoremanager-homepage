@@ -29,6 +29,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
+import { ページたち, 住所 } from './pages.mjs';
 
 const ここ = path.dirname(url.fileURLToPath(import.meta.url));
 const 配信物 = path.join(ここ, '..', 'dist');
@@ -179,9 +180,9 @@ for (const [名, 幅, 高] of [
   await c.close();
 }
 
-// 法務の頁も開けるか（住所は拡張子なしでも配る決まり）
+// ほかのページ（法務・404・読み物）も、拡張子なしの住所で開けるか（Cloudflare Pages と同じ。scripts/pages.mjs）
 const p2 = await (await b.newContext()).newPage();
-for (const 道 of ['/privacy.html', '/terms.html', '/404.html']) {
+for (const 道 of ページたち.filter((p) => p !== 'index.html').map(住所)) {
   const res = await p2.goto('http://127.0.0.1:' + 港 + 道, { waitUntil: 'domcontentloaded' });
   if (!res || res.status() >= 400) {
     console.error(`✗ ${道} が開けません（${res ? res.status() : '応答なし'}）`);

@@ -50,6 +50,24 @@ const 動きを減らす = window.matchMedia('(prefers-reduced-motion: reduce)')
   }
 }
 
+// ─── 的中率の計算（読み物の頁 guide/hit-rate の箱。ほかの頁には無いので何もしない） ───
+{
+  const 箱 = document.querySelector('[data-keisan]');
+  if (箱) {
+    const 中り = 箱.querySelector('input[name="atari"]');
+    const 射数 = 箱.querySelector('input[name="shasu"]');
+    const 出 = 箱.querySelector('output');
+    const 計る = () => {
+      const a = Number(中り.value);
+      const n = Number(射数.value);
+      const 使える = Number.isInteger(a) && Number.isInteger(n) && n > 0 && a >= 0 && a <= n;
+      出.textContent = 使える ? `${((a / n) * 100).toFixed(1)}%` : '—';
+    };
+    箱.addEventListener('input', 計る);
+    計る();
+  }
+}
+
 // ─── Service Worker の登録 ───
 // 条件は括弧でくくる。module はページの load のあとに走ることがあるので、もう読み終えていればすぐ登録する（load を待つと二度と来ない）
 if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {

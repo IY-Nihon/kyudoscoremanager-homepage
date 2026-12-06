@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import legacy from '@vitejs/plugin-legacy';
+import { ページたち } from './scripts/pages.mjs';
 
 export default defineConfig({
   root: '.',
@@ -25,12 +26,10 @@ export default defineConfig({
       // <script> の差し替えが行われない。その結果、配信物の index.html
       // から script.js が丸ごと落ち、サイトの JS が一切動かなくなる
       //（スクロールの演出が出ず、loading="lazy" の写真が永久に読み込まれない）。
-      input: {
-        index: 'index.html',
-        privacy: 'privacy.html',
-        terms: 'terms.html',
-        notfound: '404.html',
-      },
+      // ページの一覧は scripts/pages.mjs（仕上げ・検査と同じ一覧）。名前は index・privacy・terms・notfound・guide-hit-rate など
+      input: Object.fromEntries(
+        ページたち.map((ページ) => [ページ === '404.html' ? 'notfound' : ページ.replace(/\.html$/, '').replace(/\//g, '-'), ページ])
+      ),
     },
     cssCodeSplit: true,
     modulePreload: {

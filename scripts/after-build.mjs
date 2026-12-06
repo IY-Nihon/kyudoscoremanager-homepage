@@ -17,7 +17,7 @@ import crypto from 'node:crypto';
 
 const ここ = path.dirname(url.fileURLToPath(import.meta.url));
 const 配信物 = path.join(ここ, '..', 'dist');
-const ページたち = ['index.html', 'privacy.html', 'terms.html', '404.html'];
+import { ページたち, 住所 } from './pages.mjs';
 
 const 印 = (中身) => crypto.createHash('sha256').update(中身).digest('hex').slice(0, 10);
 const 印の控え = new Map();
@@ -87,8 +87,8 @@ for (const 束 of fs.readdirSync(path.join(配信物, 'assets')).filter((名) =>
 
 // Service Worker の一覧（ページ・その回の束・いちばん上の写真）。写真は ?v= の付いた住所で
 const 一覧 = [
-  '/',
-  ...ページたち.map((ページ) => '/' + ページ),
+  // ページは拡張子なしの住所で（scripts/pages.mjs の 住所。Pages は .html を外した住所へ送るので、転送の返事を控えない）
+  ...ページたち.map(住所),
   ...[...束たち].sort(),
   '/site.webmanifest',
   印を付ける('/ogp.jpg'),

@@ -5,7 +5,9 @@
 // （ビルドで名前が変わる）になり、cache.addAll が丸ごと失敗して Service Worker が一度も入らなかった。
 // 下の値は手元の vite の開発用（dist では書き換わる）
 const CACHE_NAME = 'kyudo-hp-dev';
-const PRECACHE_URLS = ['/', '/index.html', '/privacy.html', '/terms.html', '/404.html', '/site.webmanifest'];
+// ページは拡張子なしの住所で控える（Cloudflare Pages は /privacy.html を /privacy へ 308 で送る。転送の返事を控えると、
+// 圏外でそれを返したときに開けない）
+const PRECACHE_URLS = ['/', '/privacy', '/terms', '/404', '/site.webmanifest'];
 
 // インストール時にコアアセットを事前キャッシュ。1 つずつ入れ、どれかが落ちても入る（全部まとめると 1 つの 404 で全部止まる）
 self.addEventListener('install', (event) => {
@@ -58,7 +60,7 @@ self.addEventListener('fetch', (event) => {
           }
           // HTMLリクエストでキャッシュもない場合は 404.html を返す
           if (event.request.headers.get('accept')?.includes('text/html')) {
-            return caches.match('/404.html');
+            return caches.match('/404');
           }
           return new Response('オフラインです', { status: 503, statusText: 'Offline' });
         });

@@ -206,6 +206,46 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
 .legal-table th, .legal-table td { border: 1px solid var(--line2); padding: 10px 12px; text-align: left; vertical-align: top; line-height: 1.7; }
 .legal-table th { background: var(--pearl); font-weight: 700; white-space: nowrap; }
 
+/* ── 読み物（guide/*）── */
+.yomu { max-width: 760px; margin: 0 auto; padding: clamp(28px, 5vw, 56px) var(--gut) clamp(72px, 8vw, 112px); }
+.pan { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: var(--ink3); margin-bottom: clamp(28px, 4vw, 44px); }
+.pan a { color: var(--ink2); text-decoration: underline; text-underline-offset: 3px; }
+.yomu .eyebrow { margin-bottom: 12px; }
+.yomu h1 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); }
+.yomu-lead { margin: 18px 0 32px; color: var(--ink2); font-size: 16px; line-height: 2; }
+.yomu h2 { font-size: clamp(1.35rem, 2.4vw, 1.7rem); margin: 56px 0 16px; padding-top: 28px; border-top: 1px solid var(--line2); }
+.yomu h3 { font-size: 1.15rem; margin: 32px 0 10px; }
+.yomu p { color: var(--ink2); font-size: 15.5px; line-height: 2; }
+.yomu p + p { margin-top: 12px; }
+.yomu b { color: var(--ink); }
+.yomu code { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Noto Sans JP', 'Hiragino Sans', monospace; font-size: 0.92em; background: var(--pearl); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+.kotae { background: var(--surface); border: 1px solid var(--line2); border-left: 4px solid var(--kin); border-radius: 10px; padding: 22px 24px; }
+.kotae .kotae-shiki { font-family: var(--serif); font-weight: 700; font-size: clamp(1.1rem, 2.4vw, 1.4rem); color: var(--navy); line-height: 1.6; margin-bottom: 10px; }
+.keisan { margin-top: 18px; background: var(--pearl); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px 18px; }
+.keisan-title { font-size: 13px !important; font-weight: 700; color: var(--kin-ink) !important; letter-spacing: 0.06em; margin-bottom: 8px; }
+.keisan-row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px 12px; }
+.keisan label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--ink2); }
+.keisan input { width: 108px; height: 44px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; font: inherit; font-size: 17px; font-weight: 700; color: var(--ink); }
+.keisan-sep { height: 44px; display: flex; align-items: center; font-size: 18px; color: var(--ink3); }
+.keisan-kotae { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.keisan output { height: 44px; display: flex; align-items: center; font-family: var(--serif); font-size: 1.6rem; font-weight: 700; color: var(--navy); min-width: 4.5em; }
+.hyou-waku { overflow-x: auto; margin: 16px 0; }
+.hyou { width: 100%; border-collapse: collapse; font-size: 14.5px; background: var(--surface); }
+.hyou th, .hyou td { border: 1px solid var(--line2); padding: 10px 12px; text-align: center; }
+.hyou thead th { background: var(--pearl); font-size: 13px; color: var(--ink2); }
+.hyou tbody th { font-weight: 700; white-space: nowrap; }
+.hyou .goukei th, .hyou .goukei td { background: #f7f2e6; }
+.shiki { margin: 12px 0; background: var(--navy); color: var(--on-dark); border-radius: 8px; padding: 14px 18px; overflow-x: auto; font-size: 14.5px; line-height: 1.6; }
+/* 式の「○」が等幅の字体では小さな o に見えるので、日本語の字体で組む */
+.shiki code { background: none; border: 0; padding: 0; color: inherit; font-size: 1em; font-family: var(--sans); letter-spacing: 0.02em; }
+.chuui { font-size: 13.5px !important; color: var(--ink3) !important; }
+.yomu-cta { position: relative; overflow: hidden; margin-top: 64px; background: var(--navy); color: var(--on-dark); border-radius: 14px; padding: clamp(28px, 5vw, 44px); }
+.yomu-cta::before { content: ""; position: absolute; width: 420px; height: 420px; right: -150px; top: -150px; background: var(--mato-dark) center / contain no-repeat; opacity: 0.1; pointer-events: none; }
+.yomu-cta > * { position: relative; }
+.yomu-cta .label { color: var(--kin-light); margin-bottom: 10px; }
+.yomu-cta h2 { color: #fff; margin: 0 0 12px; padding: 0; border: 0; font-size: clamp(1.3rem, 2.6vw, 1.65rem); }
+.yomu-cta p { color: var(--on-dark2); margin-bottom: 22px; }
+
 /* ── 見つからない頁 ── */
 .error-page { position: relative; overflow: hidden; min-height: 62vh; display: grid; place-content: center; text-align: center; padding: 96px var(--gut); }
 .error-page::before { content: ""; position: absolute; width: 560px; height: 560px; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--mato-light) center / contain no-repeat; opacity: 0.08; pointer-events: none; }
@@ -248,6 +288,8 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
   .steps { grid-template-columns: 1fr; gap: 36px; }
   .faq-head { position: static; }
   .qr { display: none; }
+  .hyou { font-size: 13px; }
+  .hyou th, .hyou td { padding: 8px 6px; }
   /* 比べる表は、行ごとのカードにする */
   .table-wrap { border: 0; background: transparent; border-radius: 0; overflow: visible; }
   .compare, .compare tbody, .compare tr, .compare th, .compare td { display: block; width: auto; }

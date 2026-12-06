@@ -157,7 +157,7 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
 .band .sec-head > p { color: var(--on-dark2); }
 /* 始め方の下の、お試しの入口（ホームページから ?otameshi でアプリの「どんな部で試しますか」を開く） */
 .otameshi { margin-top: 28px; color: var(--on-dark2); font-size: 15px; line-height: 1.8; }
-.band .otameshi .btn-text { color: #fff; }
+.otameshi .btn { margin-top: 14px; }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
 .step { position: relative; border-top: 1px solid rgba(249, 247, 242, 0.16); padding-top: 30px; }
 .step::before { content: ""; position: absolute; top: -1px; left: 0; width: 40px; height: 1px; background: var(--kin-light); }

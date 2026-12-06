@@ -230,7 +230,9 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
   .head .wrap { height: 58px; justify-content: space-between; gap: 12px; }
   .brand { font-size: 15.5px; }
   .brand img { width: 28px; height: 28px; }
-  .hero .wrap, .sec-head, .feat, .faq-grid, .close-grid { grid-template-columns: 1fr; }
+  .hero .wrap, .sec-head, .feat, .faq-grid, .close-grid { grid-template-columns: minmax(0, 1fr); }
+  /* 大見出しの 1 行（「弓道部の的中記録を、」10 字・折り返さない）が幅に収まる大きさまで縮める。2.2rem のままだと幅 400px 未満で右が切れた（12/7） */
+  h1 { font-size: min(2.2rem, calc((100vw - 40px) / 10.4)); }
   .sec-head { gap: 20px; }
   .cta { flex-direction: column; align-items: stretch; gap: 6px; }
   .cta .btn { width: 100%; }

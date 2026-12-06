@@ -232,6 +232,9 @@ const 板の写真 = path.join(ここ, "..", "..", "..", "app", "docs", "ocr-sam
         }),
   );
   await p.waitForFunction(() => window.端末の読み取り != null, null, { timeout: 60_000 });
+  // 記録表の表示は 50%（反映したあとに 16 人ぶんが広く見えるように。12/6 本人）。撮る前に合わせておく
+  await p.getByText("表示", { exact: true }).first().click();
+  await p.getByText("50%", { exact: true }).first().click();
   await p.waitForTimeout(1500);
   await 連写して撮る(p, "video_shashin", async (詰める) => {
     await 指で押す(p, p.getByText("画像", { exact: true }).first(), 1000);

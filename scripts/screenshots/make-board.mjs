@@ -25,7 +25,8 @@ const 自校 = 射手たち.slice(0, 8);
 
 // 元の板に書いてある数（上の段から）。描く前に記録と合うかを確かめる
 const 的中 = [12, 15, 15, 16, 14, 11, 13, 11];
-const 小計A = [["38", "10"], ["48", "10"], ["38", "13"], ["25", "11"]];
+// いちばん上の「38」は元の板の書き違い（通算は 14+11+13+10+10＝58）。正しい数で描く
+const 小計A = [["58", "10"], ["48", "10"], ["38", "13"], ["25", "11"]];
 const 小計B = [["49", "9"], ["40", "13"], ["27", "8"], ["19", "11"]];
 const 合計 = [["107", "19"], ["88", "23"], ["65", "21"], ["44", "22"]];
 const 段 = [[16, 20], [12, 16], [8, 12], [4, 8]];
@@ -43,8 +44,16 @@ const 中り = (人, a, b) => [...人.印].slice(a, b).filter((c) => c === "○"
 // 2 射を 1 つの印に
 const 印の形 = (一, 二) => (一 === "○" && 二 === "○" ? "◎" : 一 === "○" ? "＼" : 二 === "○" ? "／" : "×");
 
-// 並び（元の写しの位置に合わせる。幅 1200・高さ 493）
-const 列 = { 名: [0, 92], 空: [92, 175], 射手: [[175, 262], [262, 347], [347, 430], [430, 512], [605, 690], [690, 772], [772, 855], [855, 937]], A: [512, 605], B: [937, 1005], C: [1005, 1090], 端: [1090, 1166] };
+// 並び（幅 1200・高さ 493）。左の名前の欄は空のまま（12/7 本人「大大大はいらない」）。
+// 小計・合計の欄は、斜めの線と数字が重ならない幅にする（12/7 本人「数字が重なってるものがある」）
+const 射手の幅 = 82;
+const 射手の列 = (始め) => [0, 1, 2, 3].map((i) => [始め + i * 射手の幅, 始め + (i + 1) * 射手の幅]);
+const 前 = 射手の列(70);
+const A = [前[3][1], 前[3][1] + 112];
+const 後 = 射手の列(A[1]);
+const B = [後[3][1], 後[3][1] + 112];
+const C = [B[1], B[1] + 112];
+const 列 = { 名: [0, 70], 射手: [...前, ...後], A, B, C, 端: [C[1], 1166] };
 const 上 = 30;
 const 見出し下 = 92;
 const 段の高さ = 100;
@@ -88,16 +97,15 @@ let 字たち = "";
 列.射手.forEach(([x0, x1], i) => (字たち += 字((x0 + x1) / 2, 上 + 47, String(的中[i]), 38)));
 for (let 行 = 0; 行 < 4; 行++) {
   const y0 = 見出し下 + 行 * 段の高さ;
-  字たち += 字((列.名[0] + 列.名[1]) / 2, y0 + 68, "大", 50);
   for (const [枠, 数] of [[列.A, 小計A[行]], [列.B, 小計B[行]], [列.C, 合計[行]]]) {
     const [x0, x1] = 枠;
-    字たち += `<line class="細" x1="${x0 + 8}" y1="${y0 + 段の高さ - 8}" x2="${x1 - 8}" y2="${y0 + 8}" />`;
-    字たち += 字(x0 + 12, y0 + 40, 数[0], 26, "start") + 字(x1 - 12, y0 + 84, 数[1], 26, "end");
+    字たち += `<line class="細" x1="${x0 + 30}" y1="${y0 + 段の高さ - 8}" x2="${x1 - 30}" y2="${y0 + 8}" />`;
+    字たち += 字(x0 + 10, y0 + 38, 数[0], 28, "start") + 字(x1 - 10, y0 + 88, 数[1], 28, "end");
   }
 }
 
 let 罫 = "";
-const 縦 = [列.名[1], 列.空[1], ...列.射手.map((c) => c[1]), 列.A[1], 列.B[1], 列.C[1]];
+const 縦 = [列.名[1], ...列.射手.map((c) => c[1]), 列.A[1], 列.B[1], 列.C[1]];
 縦.forEach((x) => (罫 += `<line x1="${x}" y1="${上}" x2="${x}" y2="493" />`));
 for (let 行 = 0; 行 <= 4; 行++) {
   const y = 見出し下 + 行 * 段の高さ;
@@ -126,10 +134,10 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="493" v
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1200, height: 493 }, deviceScaleFactor: 2 });
 await p.setContent(
-  `<html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=block&text=${encodeURIComponent("0123456789大")}"></head><body style="margin:0">${svg}</body></html>`,
+  `<html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=block&text=${encodeURIComponent("0123456789")}"></head><body style="margin:0">${svg}</body></html>`,
 );
 await p.evaluate(() => document.fonts.ready);
-if (!(await p.evaluate(() => document.fonts.check("600 30px 'Klee One'", "大0")))) {
+if (!(await p.evaluate(() => document.fonts.check("600 30px 'Klee One'", "10")))) {
   console.error("停止：Klee One が読めませんでした");
   process.exit(1);
 }

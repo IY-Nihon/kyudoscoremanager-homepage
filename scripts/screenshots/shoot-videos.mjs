@@ -208,7 +208,8 @@ const 動画 = {};
 // 写真は app の docs/ocr-samples の板（名前の欄を塗った公開の見本。ホームページの board_photo の元）。
 // ○×は端末が本当に読む（この写真は 320 射のうち 318 が記録と合う・app の e2e/ocrTanmatsu.spec.mjs）。
 // 名前の読み取り（Gemini）だけは、撮影の団体の見本の名前を返す（写真の名前は塗ってあって読めない）。中継には何も送らない
-const 板の写真 = path.join(ここ, "..", "..", "..", "app", "docs", "ocr-samples", "PXL_20260906_081921509.jpg");
+// 12/7 から、元の写真を描き直した板（make-ban-2mai.mjs。並び・印・数字は元と同じ。端末の読み取りで 320/320）
+const 板の写真 = path.join(ここ, "ban-2mai.jpg");
 動画.video_shashin = async (c, p) => {
   const 名 = ((await 控えを読む(p)).members || []).map((m) => m.name).slice(0, 16);
   if (名.length < 16) throw new Error("名簿が 16 人に足りない");
@@ -395,6 +396,8 @@ async function 八月を戻す(p) {
       読んだ日 = await p.evaluate(() => (document.body.innerText.match(/2026[-\/年]\s*0?8[-\/月]\s*\d{1,2}/g) || []).length);
       await p.waitForTimeout(1800);
       await 指で押す(p, p.getByText("これらを保存する", { exact: true }), 1800);
+      // 保存は 1 日ずつ届くので、数え終わるまで待つ（12/7：すぐに数えて 8 日で止めてしまった）
+      for (let 回 = 0; 回 < 30 && (await 練習日数(p)) < 八月の練習日.length; 回++) await p.waitForTimeout(500);
       if ((await 練習日数(p)) !== 八月の練習日.length) throw new Error(`読んだ練習日が ${await 練習日数(p)} 日（13 日のはず）`);
       await 指で押す(p, p.getByText("出席統計", { exact: true }), 1600);
       await p.getByText(/^\d+\.\d%$/).first().waitFor({ timeout: 30_000 });

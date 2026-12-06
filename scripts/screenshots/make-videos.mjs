@@ -21,6 +21,8 @@ const 先 = path.join(ここ, "..", "..", "assets", "video");
 const 幅 = 600;
 // 早送り（押す間の待ちを詰める。撮るときの連写で、押すのが実際より少し遅くなる）
 const 速さ = { video_kiroku: 1.25 };
+// 頭に置く絵（その秒数）。出欠は、読ませる予定表をはじめに見せる（ファイルを選ぶ窓は撮れないので。12/7 本人「予定表の写真から」）
+const 頭の絵 = { video_shukketsu: { 絵: path.join(ここ, "yoteihyou-2026-08.png"), 秒: 1.8 } };
 
 fs.mkdirSync(先, { recursive: true });
 const 名たち = process.argv.slice(2).length
@@ -44,6 +46,17 @@ for (const 名 of 名たち) {
     if (合計 > 長さ) 長さたち.forEach((d, 番) => (長さたち[番] = Math.max(0.02, d - 重なり[番] * (1 - 長さ / 合計))));
   }
   let 書き = "ffconcat version 1.0\n";
+  if (頭の絵[名]) {
+    // 写真を見ている画面の形：暗い地に、予定表を幅いっぱいに置く（連写の絵と同じ 780×1688）
+    const 頭 = path.join(元, `${名}-atama.jpg`);
+    const 予定表 = await sharp(頭の絵[名].絵).resize(740).toBuffer();
+    const { height: 高 } = await sharp(予定表).metadata();
+    await sharp({ create: { width: 780, height: 1688, channels: 3, background: "#1c1c1e" } })
+      .composite([{ input: 予定表, left: 20, top: Math.round((1688 - 高) / 2) }])
+      .jpeg({ quality: 92 })
+      .toFile(頭);
+    書き += `file '${path.resolve(頭).replace(/\\/g, "/")}'\nduration ${(頭の絵[名].秒 * (速さ[名] || 1)).toFixed(3)}\n`;
+  }
   絵.forEach((f, 番) => {
     書き += `file '${path.resolve(元, 名, f).replace(/\\/g, "/")}'\nduration ${長さたち[番].toFixed(3)}\n`;
   });
@@ -72,7 +85,7 @@ for (const 名 of 名たち) {
     .resize(幅)
     .webp({ quality: 82 })
     .toFile(path.join(先, `${名}.webp`));
-  const 秒 = 長さたち.reduce((s, x) => s + x, 0) / (速さ[名] || 1);
+  const 秒 = 長さたち.reduce((s, x) => s + x, 0) / (速さ[名] || 1) + (頭の絵[名]?.秒 || 0);
   console.log(
     `${名}: ${秒.toFixed(1)} 秒・mp4 ${Math.round(fs.statSync(出).size / 1024)}KB・絵 ${Math.round(fs.statSync(path.join(先, `${名}.webp`)).size / 1024)}KB`,
   );

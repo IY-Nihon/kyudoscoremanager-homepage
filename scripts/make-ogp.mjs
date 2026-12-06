@@ -1,181 +1,93 @@
 /**
- * SNS に貼ったときのサムネイル（OGP画像）を作る。
+ * SNS に貼ったときのサムネイル（OGP 画像）を作る（2026-12-06 作り直し：新しいホームページの見た目に合わせた）。
  *
  *   node scripts/make-ogp.mjs
  *
+ * ■ 作り方
+ * ブラウザ（Playwright）で HTML を組んで撮る。ページと同じ書体（しっぽり明朝・Noto Sans JP。Google Fonts から読む）と
+ * 色（style.css の :root）をそのまま使えるため。前の作り方（sharp の SVG）では、パソコンに入っている書体でしか字を組めなかった。
+ *
  * ■ なぜ .webp を使わないのか
  * WebP はブラウザでは軽くてよいが、**SNS のクローラーが読めないことがある**。
- * LINE のアプリ内ブラウザや古い Facebook / X のクローラーは展開できず、
- * 貼っても画像が出ない（真っ黒になる）。表示の速さより、確実に出ることを採る。
+ * LINE のアプリ内ブラウザや古い Facebook / X のクローラーは展開できず、貼っても画像が出ない。
  * 同じ絵を 2 つ作る：assets/og-image.png（og:image・twitter:image が指す）と assets/ogp.jpg（構造化データのロゴ）。
  *
  * ■ 1200×630 にする理由
- * SNS が想定している寸法（およそ 1.91:1）。ここから外れると、
- * 相手の側で勝手に切られ、字が欠ける。
- *
- * ■ 何を伝える絵にするか
- * 「個人の記録帳」と読まれると、部活の担当者が自分ごとにしない。
- * 団体で使うものだと分かる札を上に置き、団体で効くことを3つだけ並べる。
- * 並べすぎると、どれも読まれない。
+ * SNS が想定している寸法（およそ 1.91:1）。ここから外れると、相手の側で勝手に切られ、字が欠ける。
  *
  * ■ 書いてよいこと
- * 絵に書けるのは、アプリが実際にできることだけ。一度「登録不要でお試し」と
- * 書いたが、そんな入口は無い（入るには団体アカウントを作るか、団体IDと
- * 個人IDが要る）。SNS に貼る絵は最初に目に入るので、ここでの言い過ぎは
- * そのまま「話が違う」になる。LP の文言（無料で使える弓道管理ツール）を
- * 超えないこと。
+ * 絵に書けるのは、ページの最初の画面に書いてあることだけ（見出し「お金も、インストールも、いりません。」と 3 つの約束）。
+ * SNS に貼る絵は最初に目に入るので、ここでの言い過ぎはそのまま「話が違う」になる。
  *
  * ■ 作りの考え方
- * 字だけの絵は、遠目には「何のアプリか」が伝わらない。実物の画面を端末の
- * 枠に入れて右に置き、左に字を積む。人の目は左上から入るので、大事な順
- * （誰のためか → 何のアプリか → 何ができるか）に上から並べる。
- *
- * 端末は右端から少しはみ出させる。収めきると余白が均等になって「置いた
- * だけ」に見える。はみ出すと、画面の外まで続いている感じが出る。
- *
- * 背景は一色に塗らない。均一な地は平たく見えるので、斜めの grad と
- * うっすらした光を重ねて奥行きを作る。
+ * 左に字（何のアプリか → 見出し → 約束）、右に実物の記録表の画面をスマホの枠で。スマホは下へはみ出させる
+ * （収めきると「置いただけ」に見える）。地はページと同じ生成りに、的の輪を薄く敷く。
  */
+import { chromium } from 'playwright';
 import sharp from 'sharp';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const 幅 = 1200;
 const 高さ = 630;
-const 出し先 = path.join('assets', 'ogp.jpg');
+const データ = (道, 型) => `data:${型};base64,${fs.readFileSync(道).toString('base64')}`;
+const 画面 = データ(path.join('assets', 'record_ui.png'), 'image/png');
+const 印 = データ(path.join('assets', 'icon-192.png'), 'image/png');
+// 的の輪（style.css の --mato-light と同じ絵）
+const 的 = fs.readFileSync('style.css', 'utf8').match(/--mato-light:\s*(url\("[^"]+"\))/)[1];
 
-// サイトの配色（style.css）に合わせる
-const 漆黒 = '#0a0c10';
-const 墨 = '#14161c';
-const 金 = '#c9a96e';
-const 淡金 = '#e0c48a';
-const 白磁 = '#f0ede5';
-const 銀鼠 = '#a8a5a0';
+const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&family=Shippori+Mincho:wght@700&display=block" rel="stylesheet">
+<style>
+  :root { --canvas:#fbfaf7; --navy:#1c2c45; --ink:#1b283d; --ink2:#435064; --kin:#9c8150; --kin-ink:#70582c; --line:#e9e5dc; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width:${幅}px; height:${高さ}px; overflow:hidden; background:var(--canvas); font-family:'Noto Sans JP', sans-serif; }
+  .的 { position:absolute; width:820px; height:820px; right:-230px; top:-95px; background:${的} center / contain no-repeat; opacity:0.2; }
+  .線 { position:absolute; left:0; top:0; width:100%; height:4px; background:linear-gradient(90deg, var(--kin), rgba(156,129,80,0) 70%); }
+  .左 { position:absolute; left:78px; top:66px; width:660px; }
+  .名 { display:flex; align-items:center; gap:14px; font-size:27px; font-weight:700; color:var(--navy); letter-spacing:0.04em; }
+  .名 img { width:46px; height:46px; border-radius:11px; }
+  .名 small { font-size:19px; font-weight:700; color:var(--kin-ink); letter-spacing:0.1em; margin-left:6px; }
+  h1 { margin-top:34px; font-family:'Shippori Mincho', serif; font-weight:700; font-size:66px; line-height:1.3; color:var(--ink); letter-spacing:0.02em; }
+  .約束 { position:absolute; left:78px; bottom:58px; display:flex; gap:32px; }
+  .約束 b { display:block; font-family:'Shippori Mincho', serif; font-size:31px; font-weight:700; color:var(--kin); letter-spacing:0.02em; }
+  .約束 span { display:block; margin-top:4px; font-size:17px; font-weight:500; color:var(--ink2); }
+  .約束 div + div { padding-left:32px; border-left:1px solid var(--line); }
+  .電話 { position:absolute; right:92px; top:86px; width:292px; padding:10px; background:#fff; border-radius:44px;
+          box-shadow:0 34px 60px -30px rgba(28,44,69,0.5), 0 0 0 1px rgba(28,44,69,0.07); }
+  .電話 img { display:block; width:100%; border-radius:35px; }
+</style></head><body>
+  <div class="的"></div><div class="線"></div>
+  <div class="左">
+    <p class="名"><img src="${印}" alt="">弓道部的中ノート<small>弓道部の記録アプリ</small></p>
+    <h1>お金も、<br>インストールも、<br>いりません。</h1>
+  </div>
+  <div class="約束">
+    <div><b>0円</b><span>ずっと無料・課金なし</span></div>
+    <div><b>ブラウザで</b><span>iPhone・Android・パソコン</span></div>
+    <div><b>圏外でも</b><span>付けた記録は消えない</span></div>
+  </div>
+  <div class="電話"><img src="${画面}" alt=""></div>
+</body></html>`;
 
-/** 端末の枠に入れた画面。角を丸め、細い金の縁を付ける */
-async function 端末の絵(元, 見せ幅) {
-  const 情報 = await sharp(元).metadata();
-  // 上のほうだけを使う。下まで入れると字が小さくなり、何の画面か分からない
-  const 切る高さ = Math.round(情報.height * 0.6);
-  const 見せ高さ = Math.round((切る高さ / 情報.width) * 見せ幅);
-  const 丸み = Math.round(見せ幅 * 0.085);
-
-  const 中身 = await sharp(元)
-    .extract({ left: 0, top: 0, width: 情報.width, height: 切る高さ })
-    .resize(見せ幅, 見せ高さ, { fit: 'fill' })
-    .toBuffer();
-
-  const 型 = Buffer.from(
-    `<svg width="${見せ幅}" height="${見せ高さ}"><rect width="${見せ幅}" height="${見せ高さ}" rx="${丸み}" ry="${丸み}" fill="#fff"/></svg>`
-  );
-  const 縁 = Buffer.from(
-    `<svg width="${見せ幅}" height="${見せ高さ}">
-      <rect x="0.9" y="0.9" width="${見せ幅 - 1.8}" height="${見せ高さ - 1.8}"
-            rx="${丸み}" ry="${丸み}" fill="none" stroke="${金}" stroke-opacity="0.5" stroke-width="1.8"/>
-    </svg>`
-  );
-
-  const 絵 = await sharp(中身)
-    .composite([
-      { input: 型, blend: 'dest-in' },
-      { input: 縁, blend: 'over' },
-    ])
-    .png()
-    .toBuffer();
-
-  return { 絵, 幅: 見せ幅, 高さ: 見せ高さ, 丸み };
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 幅, height: 高さ }, deviceScaleFactor: 1 });
+await p.setContent(html, { waitUntil: 'networkidle' });
+const 字がそろった = await p.evaluate(async () => {
+  await document.fonts.ready;
+  return document.fonts.check('700 66px "Shippori Mincho"', 'いりません') && document.fonts.check('700 27px "Noto Sans JP"', '弓道部的中ノート');
+});
+if (!字がそろった) {
+  console.error('停止：書体（しっぽり明朝・Noto Sans JP）が読めていません。ネットにつながっているか確かめてください');
+  process.exit(1);
 }
+const 絵 = await p.screenshot({ type: 'png' });
+await b.close();
 
-const 端末元 = fs.existsSync('assets/analysis_ui.png')
-  ? 'assets/analysis_ui.png'
-  : 'assets/record_shots_ui.png';
-const 端末 = await 端末の絵(端末元, 340);
-const 端末X = 828; // 右端（1200）から少しはみ出す
-const 端末Y = Math.round((高さ - 端末.高さ) / 2);
-
-// 端末の下に敷く影。真下ではなく少し下へずらす
-const 影 = await sharp(
-  Buffer.from(
-    `<svg width="${端末.幅}" height="${端末.高さ}"><rect width="${端末.幅}" height="${端末.高さ}" rx="${端末.丸み}" ry="${端末.丸み}" fill="#000" fill-opacity="0.6"/></svg>`
-  )
-)
-  .blur(28)
-  .png()
-  .toBuffer();
-
-const 地 = `
-<svg width="${幅}" height="${高さ}" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="地" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="${漆黒}"/>
-      <stop offset="55%" stop-color="${墨}"/>
-      <stop offset="100%" stop-color="${漆黒}"/>
-    </linearGradient>
-    <linearGradient id="金の線" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="${金}" stop-opacity="0.85"/>
-      <stop offset="100%" stop-color="${金}" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
-
-  <rect width="${幅}" height="${高さ}" fill="url(#地)"/>
-  <!-- 左上にうっすら光を入れる。均一な地は平たく見える -->
-  <ellipse cx="170" cy="80" rx="540" ry="340" fill="${金}" fill-opacity="0.05"/>
-  <!-- 的。端末の背後に置き、輪郭だけ見せる -->
-  <g transform="translate(1005,315)">
-    <circle r="272" fill="none" stroke="${金}" stroke-opacity="0.14" stroke-width="1.5"/>
-    <circle r="202" fill="none" stroke="${金}" stroke-opacity="0.11" stroke-width="1.5"/>
-    <circle r="132" fill="none" stroke="${金}" stroke-opacity="0.08" stroke-width="1.5"/>
-  </g>
-  <!-- 上端の金線。画面の縁を締める -->
-  <rect x="0" y="0" width="${幅}" height="3" fill="url(#金の線)"/>
-</svg>`;
-
-// 字は端末より前に置く。端末に重ならない幅（およそ 780）に収める
-const 字 = `
-<svg width="${幅}" height="${高さ}" xmlns="http://www.w3.org/2000/svg">
-  <g transform="translate(78,72)">
-    <rect x="0" y="0" width="272" height="40" rx="20"
-          fill="${金}" fill-opacity="0.12" stroke="${金}" stroke-opacity="0.5" stroke-width="1.2"/>
-    <text x="21" y="27" fill="${淡金}" font-size="20" letter-spacing="3"
-          font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif">部活・団体で使えます</text>
-  </g>
-
-  <text x="74" y="208" fill="${白磁}" font-size="70" font-weight="bold" letter-spacing="1"
-        font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif">弓道部的中ノート</text>
-  <text x="78" y="258" fill="${銀鼠}" font-size="26"
-        font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif">練習の記録、分析、共有をこの一つで。</text>
-
-  <g transform="translate(78,310)">
-    <circle cx="7" cy="14" r="3.5" fill="${金}"/>
-    <text x="26" y="21" fill="${白磁}" font-size="23"
-          font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif">名簿と出欠をまとめて管理</text>
-    <circle cx="7" cy="58" r="3.5" fill="${金}"/>
-    <text x="26" y="65" fill="${白磁}" font-size="23"
-          font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif">複数の端末で的中をその場で共有</text>
-    <circle cx="7" cy="102" r="3.5" fill="${金}"/>
-    <text x="26" y="109" fill="${白磁}" font-size="23"
-          font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif">立ち順の検討に使える個人別の分析</text>
-  </g>
-
-  <rect x="76" y="482" width="112" height="2" fill="${金}" fill-opacity="0.55"/>
-  <text x="76" y="530" fill="${銀鼠}" font-size="21" letter-spacing="1"
-        font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif">無料で使えます ・ ブラウザだけで動きます</text>
-  <text x="76" y="566" fill="${金}" font-size="19" letter-spacing="2" fill-opacity="0.75"
-        font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif">kyudoscoremanager.web.app</text>
-</svg>`;
-
-const 出 = await sharp(Buffer.from(地))
-  .composite([
-    { input: 影, top: 端末Y + 20, left: 端末X + 10 },
-    { input: 端末.絵, top: 端末Y, left: 端末X },
-    { input: Buffer.from(字), top: 0, left: 0 },
-  ])
-  .jpeg({ quality: 88, progressive: true, chromaSubsampling: '4:4:4' })
-  .toBuffer();
-
-fs.writeFileSync(出し先, 出);
-// og:image は og-image.png を指している（index.html・privacy.html・terms.html）。同じ絵を PNG でも書く
-await sharp(出).png({ palette: true, colors: 256, compressionLevel: 9 }).toFile(path.join('assets', 'og-image.png'));
-const 大きさ = (出.length / 1024).toFixed(0);
-console.log(`${出し先} を作りました（${幅}×${高さ}・${大きさ}KB・端末は ${path.basename(端末元)}）`);
-if (出.length > 300 * 1024) console.log('※ 300KB を超えています。読まれないことがあるので、品質を下げてください');
+const 出 = await sharp(絵).jpeg({ quality: 88, progressive: true, chromaSubsampling: '4:4:4' }).toBuffer();
+fs.writeFileSync(path.join('assets', 'ogp.jpg'), 出);
+await sharp(絵).png({ palette: true, colors: 256, compressionLevel: 9 }).toFile(path.join('assets', 'og-image.png'));
+const 大きさ = (名) => (fs.statSync(path.join('assets', 名)).size / 1024).toFixed(0) + 'KB';
+console.log(`assets/og-image.png（${大きさ('og-image.png')}）と assets/ogp.jpg（${大きさ('ogp.jpg')}）を作りました（${幅}×${高さ}）`);
+for (const 名 of ['og-image.png', 'ogp.jpg'])
+  if (fs.statSync(path.join('assets', 名)).size > 300 * 1024) console.log(`※ ${名} が 300KB を超えています。読まれないことがあります`);

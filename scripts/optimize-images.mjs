@@ -22,7 +22,9 @@ async function optimizeImages() {
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
   }
 
-  const files = fs.readdirSync(ASSETS_DIR).filter(f => f.endsWith('.png'));
+  // 写真（.jpg）も同じく webp・avif にする（2026-12-06。写真の読み取りの見本の板）。
+  // ogp.jpg は SNS に渡すだけの古い画像なので、作らない
+  const files = fs.readdirSync(ASSETS_DIR).filter(f => /\.(png|jpe?g)$/i.test(f) && f !== 'ogp.jpg');
   
   console.log(`Found ${files.length} PNG files to optimize...\n`);
 

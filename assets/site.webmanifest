@@ -1,12 +1,12 @@
 {
   "name": "弓道部的中ノート",
   "short_name": "的中ノート",
-  "description": "弓道の的中記録・分析・部活動のチーム管理Webアプリケーション",
+  "description": "弓道部のための、無料の的中の記録アプリ",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0a0c10",
-  "theme_color": "#0a0c10",
+  "background_color": "#fbfaf7",
+  "theme_color": "#fbfaf7",
   "categories": [
     "sports",
     "utilities",

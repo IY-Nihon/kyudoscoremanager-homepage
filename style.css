@@ -249,8 +249,8 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
   .feat.rev .feat-text { order: 0; }
   .feat { gap: 28px; padding: 40px 0; }
   .feat-fig { padding: 36px 0; }
-  /* スマホでは電話を画面の幅近くまで（12/7 本人：228px では動画の字が読めない） */
-  .feat-fig .phone { width: min(330px, calc(100vw - 48px)); }
+  /* スマホの電話は 260px（12/7 本人：228 では動画の字が読めない・330 はデカすぎて見づらい）*/
+  .feat-fig .phone { width: min(260px, calc(100vw - 48px)); }
 
   .photo-fig { padding: 0; height: 430px; }
   .photo-fig .board { left: 16px; top: 28px; width: 84%; border-width: 4px; }

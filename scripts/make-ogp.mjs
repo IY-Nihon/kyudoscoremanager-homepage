@@ -65,7 +65,7 @@ const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
   <div class="約束">
     <div><b>0円</b><span>無料で使えます</span></div>
     <div><b>ブラウザで</b><span>iPhone・Android・パソコン</span></div>
-    <div><b>圏外でも</b><span>付けた記録は消えない</span></div>
+    <div><b>圏外でも</b><span>付けられる</span></div>
   </div>
   <div class="電話"><img src="${画面}" alt=""></div>
 </body></html>`;

@@ -61,7 +61,7 @@ const 型 = {
 const 台 = http.createServer((req, res) => {
   const 道 = decodeURIComponent(req.url.split('?')[0]);
   let f = path.join(配信物, 道 === '/' ? 'index.html' : 道.replace(/^\//, ''));
-  // 拡張子が無ければ .html を足して探す（Netlify の きれいな住所 と同じ）
+  // 拡張子が無ければ .html を足して探す（Cloudflare Pages が .html の無い住所で返すのと同じ）
   if (!fs.existsSync(f) && !path.extname(f)) f += '.html';
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) {
     res.writeHead(404);

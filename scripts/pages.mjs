@@ -5,7 +5,7 @@
  */
 
 /** 全部のページ（ファイルの道） */
-export const ページたち = ['index.html', 'privacy.html', 'terms.html', '404.html'];
+export const ページたち = ['index.html', 'privacy.html', 'terms.html', 'delete-account.html', '404.html'];
 
 /**
  * ページのファイル → 住所。拡張子なし（Cloudflare Pages は /privacy.html を /privacy へ 308 で送る。

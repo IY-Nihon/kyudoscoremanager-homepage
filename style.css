@@ -213,6 +213,40 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
 .legal-table th, .legal-table td { border: 1px solid var(--line2); padding: 10px 12px; text-align: left; vertical-align: top; line-height: 1.7; }
 .legal-table th { background: var(--pearl); font-weight: 700; white-space: nowrap; }
 
+/* ── 使い方ガイド（guide.html。12/29）── */
+.guide { max-width: 760px; margin: 0 auto; padding: clamp(28px, 5vw, 56px) var(--gut) clamp(72px, 8vw, 112px); }
+.pan { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: var(--ink3); margin-bottom: clamp(28px, 4vw, 44px); }
+.pan a, .guide p a, .guide-toc a { text-decoration: underline; text-underline-offset: 3px; }
+.guide h1 { font-size: clamp(1.7rem, 3.6vw, 2.6rem); }
+.guide p, .guide li { color: var(--ink2); font-size: 15.5px; line-height: 2; }
+.guide p + p { margin-top: 12px; }
+.guide b { color: var(--ink); }
+.guide .guide-lead { margin: 18px 0 32px; font-size: 16px; }
+.guide-toc { background: var(--surface); border: 1px solid var(--line2); border-radius: 12px; padding: 18px 24px; }
+.guide-toc ol { list-style: decimal; margin-left: 1.3em; columns: 2; column-gap: 32px; }
+.guide-toc a { display: inline-block; padding: 4px 0; color: var(--navy); }
+.guide-sec { display: flow-root; margin-top: 52px; padding-top: 32px; border-top: 1px solid var(--line2); scroll-margin-top: 68px; }
+.guide-sec h2 { display: flex; align-items: baseline; gap: 14px; font-size: clamp(1.35rem, 2.4vw, 1.7rem); margin-bottom: 16px; }
+.guide-sec h2 span { color: var(--kin-ink); }
+.guide-sec h3 { font-size: 1.15rem; margin: 28px 0 8px; }
+.guide-sec ol, .guide-sec ul { margin: 12px 0 12px 1.4em; }
+.guide-sec ol { list-style: decimal; }
+.guide-sec ul { list-style: disc; }
+.guide-fig { float: right; width: 236px; margin: 4px 0 28px 36px; }
+.guide-cta { margin-top: 64px; background: var(--navy); border-radius: 14px; padding: clamp(28px, 5vw, 44px); }
+.guide-cta h2 { color: #fff; font-size: clamp(1.3rem, 2.6vw, 1.65rem); margin-bottom: 12px; }
+.guide-cta p, .guide-cta a:not(.btn) { color: var(--on-dark2); }
+.guide-cta div { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 26px; margin-top: 22px; }
+.guide-otameshi { font-weight: 700; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; padding: 10px 0; }
+.otameshi .guide-link { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; margin: 14px 0 0 26px; font-weight: 700; }
+@media (max-width: 640px) {
+  .guide-toc ol { columns: 1; }
+  .guide-fig { float: none; width: 236px; margin: 20px auto 26px; }
+  .guide-sec { display: flex; flex-direction: column; }
+  .guide-sec h2 { order: -1; }
+  .otameshi .guide-link { display: flex; margin-left: 0; }
+}
+
 /* ── 見つからない頁 ── */
 .error-page { position: relative; overflow: hidden; min-height: 62vh; display: grid; place-content: center; text-align: center; padding: 96px var(--gut); }
 .error-page::before { content: ""; position: absolute; width: 560px; height: 560px; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--mato-light) center / contain no-repeat; opacity: 0.08; pointer-events: none; }

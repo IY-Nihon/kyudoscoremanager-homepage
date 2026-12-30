@@ -37,7 +37,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="style.css">
   <!-- 台本が動くときだけ、出てくる演出のために隠す（動かないときは最初から全部見える） -->
-  <script>document.documentElement.classList.add('js');</script>
+  <script>document.documentElement.classList.add('js');addEventListener('load',()=>{if(!window.台本が動いた)document.documentElement.classList.remove('js')});</script>
 
   <script type="application/ld+json">
   {

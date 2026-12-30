@@ -10,6 +10,9 @@
  * （2026-09-05 に DOMContentLoaded で包んでいて、中身が一度も動かず写真が出なかった。scripts/check-build.mjs が見張る）。
  */
 
+// 頭の台本（index・guide）が見る。これが届かなければ、隠した所を全部見せる（12/31）
+window.台本が動いた = true;
+
 const 動きを減らす = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ─── 出てくる演出 ───

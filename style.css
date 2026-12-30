@@ -320,7 +320,15 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
   .compare .ours::after { content: ""; position: absolute; left: -10px; top: 50%; border: 6px solid transparent; border-left-color: var(--kin); transform: translateY(-50%); }
 }
 @media (max-width: 380px) {
+  /* メニューのボタンが入ったぶん、題とボタンを詰める（320px で題の右端がボタンに隠れた。12/31） */
+  .head .wrap { gap: 8px; }
+  .head .brand { gap: 7px; font-size: 13.5px; letter-spacing: 0; }
+  .head .brand img { width: 24px; height: 24px; }
+  .head .btn { padding-left: 11px; padding-right: 11px; font-size: 13px; }
   .facts { grid-template-columns: 1fr 1fr; row-gap: 14px; }
+}
+@media (max-width: 340px) {
+  .head .brand img { display: none; }
 }
 @media (max-width: 560px) {
   /* 名前は 1 行ずつ（折り返した行の頭に区切りの線が出ないように） */

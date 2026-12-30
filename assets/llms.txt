@@ -4,6 +4,7 @@
 
 - アプリ: https://kyudoscoremanager.web.app/
 - 紹介ページ: https://kyudo-note.pages.dev/
+- 使い方ガイド: https://kyudo-note.pages.dev/guide
 - 料金: 無料（AI アシスタントや写真の読み取りなど AI の機能は、1 日に使える回数に上限がある）
 
 ## できること

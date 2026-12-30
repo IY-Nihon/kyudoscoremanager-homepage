@@ -208,6 +208,7 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
 .legal-page ul { list-style: disc; }
 .legal-page ol { list-style: decimal; }
 .legal-page li + li { margin-top: 6px; }
+.legal-page { overflow-wrap: anywhere; } /* 長い URL・メールアドレスが、狭い画面で横にはみ出さないように（12/31） */
 .legal-page a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
 .legal-table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 14px; display: block; overflow-x: auto; }
 .legal-table th, .legal-table td { border: 1px solid var(--line2); padding: 10px 12px; text-align: left; vertical-align: top; line-height: 1.7; }
@@ -265,8 +266,20 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
 }
 
 /* ── スマホ・小さい画面 ── */
+.menu-btn { display: none; }
 @media (max-width: 960px) {
+  /* 上の案内は、右上のボタン（script.js が足す）で下に開く（2026-12-31 本人） */
   .nav { display: none; }
+  .menu-btn { order: 3; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -11px 0 -4px; padding: 0; border: 0; background: none; color: var(--navy); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .menu-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .menu-btn .toji { display: none; }
+  .head.open .menu-btn .toji { display: block; }
+  .head.open .menu-btn .hiraki { display: none; }
+  .head .btn { margin-left: auto; }
+  .head.open .nav { display: block; position: absolute; left: 0; right: 0; top: 100%; margin: 0; padding: 4px var(--gut) 12px; max-height: calc(100vh - 58px); max-height: calc(100dvh - 58px); overflow-y: auto; background: #fbfaf7; border-bottom: 1px solid var(--line2); box-shadow: 0 12px 24px rgba(20, 26, 51, 0.1); font-size: 16px; }
+  .head.open .nav a { display: block; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .head.open .nav a:last-child { border-bottom: 0; }
+  .head.open .nav a::after { display: none; }
   .head .wrap { height: 58px; justify-content: space-between; gap: 12px; }
   .brand { font-size: 15.5px; }
   .brand img { width: 28px; height: 28px; }

@@ -32,6 +32,39 @@ const 動きを減らす = window.matchMedia('(prefers-reduced-motion: reduce)')
   }
 }
 
+// ─── 狭い画面の上の案内（右上のボタンで開く。2026-12-31 本人）───
+// ボタンは台本が足す（台本が動かない端末に、押しても開かないボタンを出さない）
+{
+  const 帯 = document.querySelector('.head');
+  const 案内 = 帯 && 帯.querySelector('.nav');
+  if (案内) {
+    案内.id = 'ue-annai';
+    const ボタン = document.createElement('button');
+    ボタン.type = 'button';
+    ボタン.className = 'menu-btn';
+    ボタン.setAttribute('aria-controls', 案内.id);
+    ボタン.innerHTML =
+      '<svg class="hiraki" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16"/></svg>' +
+      '<svg class="toji" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17"/></svg>';
+    const 開け閉め = (開く) => {
+      帯.classList.toggle('open', 開く);
+      ボタン.setAttribute('aria-expanded', String(開く));
+      ボタン.setAttribute('aria-label', 開く ? 'メニューを閉じる' : 'メニューを開く');
+    };
+    開け閉め(false);
+    // 案内の前に置く（Tab で、ボタンの次に案内の中へ進む）。見た目の並びは style.css の order
+    案内.before(ボタン);
+    ボタン.addEventListener('click', () => 開け閉め(!帯.classList.contains('open')));
+    案内.addEventListener('click', (e) => e.target.closest('a') && 開け閉め(false));
+    document.addEventListener('click', (e) => !帯.contains(e.target) && 開け閉め(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !帯.classList.contains('open')) return;
+      開け閉め(false);
+      ボタン.focus();
+    });
+  }
+}
+
 // ─── 動画は見えている間だけ流す ───
 {
   const 動画たち = [...document.querySelectorAll('video[data-auto]')];

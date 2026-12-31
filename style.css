@@ -59,7 +59,7 @@ ol, ul { list-style: none; }
 .brand { display: flex; align-items: center; gap: 11px; font-family: var(--serif); font-weight: 700; font-size: 17px; letter-spacing: 0.05em; white-space: nowrap; }
 .brand img { width: 32px; height: 32px; border-radius: 8px; }
 .nav { display: flex; gap: 28px; margin-left: auto; font-size: 14px; font-weight: 600; color: var(--ink2); }
-.nav a { padding: 6px 0; position: relative; }
+.nav a { padding: 6px 0; position: relative; white-space: nowrap; }
 .nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--kin); transform: scaleX(0); transform-origin: left; transition: transform 0.25s var(--ease); }
 .nav a:hover::after { transform: scaleX(1); }
 
@@ -267,6 +267,8 @@ h3 { font-family: var(--serif); font-weight: 700; font-size: clamp(1.35rem, 2.1v
 
 /* ── スマホ・小さい画面 ── */
 .menu-btn { display: none; }
+/* メニューのボタンに替わる手前の幅。項目が 5 つだと入りきらず 2 行に折れるので、間を詰める（2027-01-01） */
+@media (max-width: 1040px) { .nav { gap: 20px; } }
 @media (max-width: 960px) {
   /* 上の案内は、右上のボタン（script.js が足す）で下に開く（2026-12-31 本人） */
   .nav { display: none; }

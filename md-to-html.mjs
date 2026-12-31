@@ -173,7 +173,9 @@ if (fs.existsSync(地図の場所)) {
   // 文書ごとに、その文書の日付を入れる
   for (const x of 対) {
     const 数 = 日付を数へ(日付たち[x.html]);
-    const 形 = new RegExp('(<loc>[^<]*/' + x.html + '</loc>\\s*<lastmod>)[^<]*(</lastmod>)');
+    // 公開の住所には .html が付かない（/privacy）。付いた形だけを探していて、日付が 12/7 のまま残っていた（2027-01-01）
+    const 形 = new RegExp('(<loc>[^<]*/' + x.html.replace(/\.html$/, '(?:\\.html)?') + '</loc>\\s*<lastmod>)[^<]*(</lastmod>)');
+    if (!形.test(地図)) throw new Error(地図の場所 + ': ' + x.html + ' の行が見つからない');
     地図 = 地図.replace(形, '$1' + 数 + '$2');
   }
   // 表紙は、いちばん新しい文書の日付に合わせる

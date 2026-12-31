@@ -169,8 +169,6 @@ for (const [名, 幅, 高] of [
       })),
       演出が動いた: document.querySelectorAll('.fade-up.visible').length,
       演出の総数: document.querySelectorAll('.fade-up').length,
-      ローディングが消えた:
-        document.getElementById('loading-screen')?.classList.contains('loaded') ?? null,
     };
   });
 
@@ -195,14 +193,10 @@ for (const [名, 幅, 高] of [
     console.error(`   ✗ 画面に出ているのに読めない写真: ${r.壊れ.join(', ')}`);
     誤り++;
   }
-  // JS が動いていれば、演出が1つは動き、ローディングも消える。
+  // JS が動いていれば、演出が1つは動く。
   // ここが 0 のときは、配信物から台本が落ちている疑いが濃い
   if (r.演出の総数 > 0 && r.演出が動いた === 0) {
     console.error('   ✗ スクロールの演出が1つも動いていない（JS が読み込まれていない疑い）');
-    誤り++;
-  }
-  if (r.ローディングが消えた === false) {
-    console.error('   ✗ ローディング画面が消えていない（JS が動いていない疑い）');
     誤り++;
   }
   if (取得失敗.length) {

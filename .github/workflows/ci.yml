@@ -1,11 +1,16 @@
 # 押し込んだとき・PR のときに、サイトが組み立てられるかを確かめる（2026-12-04。別の AI の案を手元で同じ手順を通してから入れた）。
-# 公開はしない（Netlify へは手で出す）。手元では npm test と npm run build で同じことができる
+# 公開はしない（Cloudflare Pages へは手で出す。README.md）。手元では npm test と npm run build で同じことができる
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
+
+# 同じ枝に続けて押し込んだら、前の回は止める
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -15,11 +20,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      # 部品は版の札ではなく印で固定する（札は後から付け替えられる。backup と同じ）
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: npm

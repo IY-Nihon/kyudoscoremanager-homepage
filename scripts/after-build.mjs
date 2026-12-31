@@ -85,14 +85,13 @@ for (const 束 of fs.readdirSync(path.join(配信物, 'assets')).filter((名) =>
   fs.writeFileSync(置き場, 字);
 }
 
-// Service Worker の一覧（ページ・その回の束・いちばん上の写真）。写真は ?v= の付いた住所で
+// Service Worker の一覧（ページ・その回の束）。ogp.jpg と hero_bg.webp はどのページも使っていないので、控えるのをやめた
+//（初めて来た人に 120KB 余計に取らせていた。2027-01-01）
 const 一覧 = [
   // ページは拡張子なしの住所で（scripts/pages.mjs の 住所。Pages は .html を外した住所へ送るので、転送の返事を控えない）
   ...ページたち.map(住所),
   ...[...束たち].sort(),
   '/site.webmanifest',
-  印を付ける('/ogp.jpg'),
-  印を付ける('/optimized/hero_bg.webp'),
 ].filter((道, 番, 全部) => 全部.indexOf(道) === 番);
 const 控えの名前 = 'kyudo-hp-' + 印(一覧.join('\n') + 一覧.map((道) => ファイルの印(道) || '').join(''));
 const swの置き場 = path.join(配信物, 'sw.js');

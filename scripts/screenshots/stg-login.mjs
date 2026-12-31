@@ -26,7 +26,7 @@ export function パスワードを読む() {
   return 値.trim();
 }
 
-// お知らせの窓が割り込まないよう、いまの版を配信物から読む（shoot.mjs と同じ読み方）
+// お知らせの窓が割り込まないよう、いまの版を配信物から読む
 export async function お知らせの版を読む() {
   try {
     const html = await (await fetch("http://127.0.0.1:" + 港 + "/")).text();

@@ -54,7 +54,9 @@ self.addEventListener('fetch', (event) => {
       })
       .catch(() => {
         // オフライン・圏外時はキャッシュから返す
-        return caches.match(event.request).then((cachedResponse) => {
+        // ページは住所の ? より後ろを見ない（?utm_… などの付いたリンクから来ると、控えがあるのに 404 を出していた。2027-01-01）
+        const ページか = event.request.mode === 'navigate';
+        return caches.match(event.request, { ignoreSearch: ページか }).then((cachedResponse) => {
           if (cachedResponse) {
             return cachedResponse;
           }

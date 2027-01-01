@@ -402,11 +402,11 @@ async function 八月を戻す(p) {
       await 指で押す(p, p.getByText("ファイルを選択", { exact: true }), 0);
       await (await 選ぶ).setFiles(予定表の写真);
       const 待ち始め = Date.now() / 1000 + 0.9;
-      await p.getByText("これらを保存する", { exact: true }).waitFor({ timeout: 180_000 });
+      await p.getByText(/^\d+日を保存する$/).waitFor({ timeout: 180_000 });
       詰める.push({ から: 待ち始め, まで: Date.now() / 1000, 長さ: 1.6 });
       読んだ日 = await p.evaluate(() => (document.body.innerText.match(/2026[-\/年]\s*0?8[-\/月]\s*\d{1,2}/g) || []).length);
       await p.waitForTimeout(1800);
-      await 指で押す(p, p.getByText("これらを保存する", { exact: true }), 1800);
+      await 指で押す(p, p.getByText(/^\d+日を保存する$/), 1800);
       // 保存は 1 日ずつ届くので、数え終わるまで待つ（12/7：すぐに数えて 8 日で止めてしまった）
       for (let 回 = 0; 回 < 30 && (await 練習日数(p)) < 八月の練習日.length; 回++) await p.waitForTimeout(500);
       if ((await 練習日数(p)) !== 八月の練習日.length) throw new Error(`読んだ練習日が ${await 練習日数(p)} 日（13 日のはず）`);

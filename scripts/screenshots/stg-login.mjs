@@ -107,3 +107,15 @@ export async function 団体で入る(p) {
   }
   await p.waitForTimeout(2000);
 }
+
+// 練習日と記録を置いた月（app/scripts/seed-homepage-shots.mjs）
+export const 写す月 = "2026年 8月";
+/** 出欠の見出しの月が 写す月 になるまで、前の月へ送る */
+export async function 月を合わせる(p) {
+  for (let 回 = 0; 回 < 24; 回++) {
+    if (await p.getByText(写す月, { exact: true }).count()) return;
+    await p.getByLabel("前の月へ").first().click();
+    await p.waitForTimeout(400);
+  }
+  throw new Error(写す月 + " まで戻れませんでした");
+}

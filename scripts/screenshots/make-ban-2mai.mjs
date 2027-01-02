@@ -19,23 +19,20 @@ import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
 import url from "node:url";
+import { 射手たち, 中り, 的中を確かめる, 印の形, 印を描く手, 字, 写真にする } from "./ban.mjs";
+
 
 const ここ = path.dirname(url.fileURLToPath(import.meta.url));
 const 出 = path.join(ここ, "ban-2mai.jpg");
-const 記録の道 = path.join(ここ, "..", "..", "..", "app", "scripts", "ocr-cells", "kiroku.mjs");
-const { 射手たち } = await import(url.pathToFileURL(記録の道).href);
 
 // 元の板に書いてある数（確かめ用）
 const 元の的中 = [12, 15, 15, 16, 14, 11, 13, 11, 11, 5, 14, 11, 13, 15, 8, 13];
 // 左の板の前の組のいちばん上は、元の板では「38」と書いてあるが、通算は 58（14+11+13+10+10）。書き違いなので正しい数で描く
 const 元の左上 = { A: ["58", "10"], B: ["49", "9"], 合計: ["107", "19"] };
 const 元の右上 = { 合計: ["90", "20"], 小計近: ["49", "12"], 小計遠: ["41", "8"] };
-射手たち.forEach((人, i) => {
-  if (人.的中 !== 元の的中[i]) throw new Error(`的中が合わない：${i + 1} 人目`);
-});
+的中を確かめる(射手たち, 元の的中);
 
 const 段の数 = 5;
-const 中り = (人, a, b) => [...人.印].slice(a, b).filter((c) => c === "○").length;
 // 段 r（0 が上）は (4-r)*4 射目から 4 射
 const 段の始め = (r) => (段の数 - 1 - r) * 4;
 const 組の数 = (組, r) => {
@@ -53,8 +50,6 @@ if (!合う(組の数(左A, 0), 元の左上.A) || !合う(組の数(左B, 0), �
   throw new Error("左の板の小計が元の板と合わない");
 if (!合う(組の数([...右近, ...右遠], 0), 元の右上.合計) || !合う(組の数(右近, 0), 元の右上.小計近) || !合う(組の数(右遠, 0), 元の右上.小計遠))
   throw new Error("右の板の小計が元の板と合わない");
-
-const 印の形 = (一, 二) => (一 === "○" && 二 === "○" ? "◎" : 一 === "○" ? "＼" : 二 === "○" ? "／" : "×");
 
 // 寸法
 const 幅 = { 空: 70, 射: 84, 数: 112 };
@@ -81,17 +76,7 @@ const 右の列 = [
   空(),
 ];
 
-const 印を描く = (形, cx, cy) => {
-  const r = 18;
-  const 丸 = `<circle cx="${cx}" cy="${cy}" r="${r}" />`;
-  const k = (r + 5) / Math.SQRT2;
-  if (形 === "◎") return 丸 + `<circle cx="${cx}" cy="${cy}" r="7" />`;
-  if (形 === "×") return `<line x1="${cx - 16}" y1="${cy - 16}" x2="${cx + 16}" y2="${cy + 16}" /><line x1="${cx - 16}" y1="${cy + 16}" x2="${cx + 16}" y2="${cy - 16}" />`;
-  return 丸 + (形 === "＼"
-    ? `<line x1="${cx - k}" y1="${cy - k}" x2="${cx + k}" y2="${cy + k}" />`
-    : `<line x1="${cx - k}" y1="${cy + k}" x2="${cx + k}" y2="${cy - k}" />`);
-};
-const 字 = (x, y, 文, 大きさ, 揃え = "middle") => `<text x="${x}" y="${y}" font-size="${大きさ}" text-anchor="${揃え}">${文}</text>`;
+const 印を描く = 印を描く手({ 丸: 18, 中: 7, 腕: 16 });
 
 function 板(列たち, 左, 上) {
   const 内幅 = 列たち.reduce((s, c) => s + c.幅, 0);
@@ -165,22 +150,7 @@ ${板(左の列, 左端, 板の上)}
 ${板(右の列, 左端 + 左の板の幅 + 間, 板の上)}
 </svg>`;
 
-const 使う字 = [...new Set("0123456789大前二的落小計合" + "")].join("");
-const b = await chromium.launch();
-const p = await b.newPage({ viewport: { width: 全幅, height: 全高 }, deviceScaleFactor: 1 });
-await p.setContent(
-  `<html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=block&text=${encodeURIComponent(使う字)}"></head><body style="margin:0">${svg}</body></html>`,
-);
-await p.evaluate(() => document.fonts.ready);
-if (!(await p.evaluate(() => document.fonts.check("600 30px 'Klee One'", "合計10")))) {
-  console.error("停止：Klee One が読めませんでした");
-  process.exit(1);
-}
-const 絵 = await p.screenshot({ type: "png", clip: { x: 0, y: 0, width: 全幅, height: 全高 } });
-await b.close();
-const sharp = (await import("sharp")).default;
-await sharp(絵).jpeg({ quality: 92, mozjpeg: true }).toFile(出);
-console.log(`${path.relative(process.cwd(), 出)}（${Math.round(fs.statSync(出).size / 1024)}KB）を作りました`);
+await 写真にする(svg, { 幅: 全幅, 高さ: 全高, 質: 92, 使う字: "0123456789大前二的落小計合", 出 });
 
 // 端末の読み取りで読めるかを確かめる（app を 8091 で配っているとき）
 if (process.argv.includes("--yomu")) {

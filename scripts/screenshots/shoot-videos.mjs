@@ -17,7 +17,7 @@ import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
 import url from "node:url";
-import { 器を作る, 団体で入る, 控えを読む } from "./stg-login.mjs";
+import { 器を作る, 団体で入る, 控えを読む, 月を合わせる } from "./stg-login.mjs";
 
 const ここ = path.dirname(url.fileURLToPath(import.meta.url));
 const 絵の置き場 = process.env.VIDEO_RAW || path.join(ここ, ".video-raw");
@@ -333,15 +333,6 @@ const 板の写真 = path.join(ここ, "ban-2mai.jpg");
 // 改善のための保存（/hozon）は送らない。読み取り中の間は詰める
 const 予定表の写真 = path.join(ここ, "yoteihyou-2026-08.png");
 const 八月の練習日 = [1, 4, 6, 8, 11, 13, 15, 18, 20, 22, 25, 27, 29];
-const 写す月 = "2026年 8月";
-async function 月を合わせる(p) {
-  for (let 回 = 0; 回 < 24; 回++) {
-    if (await p.getByText(写す月, { exact: true }).count()) return;
-    await p.getByLabel("前の月へ").first().click();
-    await p.waitForTimeout(400);
-  }
-  throw new Error(写す月 + " まで戻れませんでした");
-}
 const 練習日数 = async (p) => Number(((await p.getByText(/^\d+ 日$/).first().textContent()) || "").replace(/\D/g, ""));
 /** カレンダーのその日のマスの真ん中（曜日の並びの下のマス） */
 const 日のマス = (p, 日) =>

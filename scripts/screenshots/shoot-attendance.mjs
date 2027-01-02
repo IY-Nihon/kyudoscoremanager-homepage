@@ -20,22 +20,10 @@
 import { chromium } from "playwright";
 import path from "node:path";
 import url from "node:url";
-import { 器を作る, 団体で入る } from "./stg-login.mjs";
+import { 器を作る, 団体で入る, 月を合わせる } from "./stg-login.mjs";
 
 const ここ = path.dirname(url.fileURLToPath(import.meta.url));
 const 出し先 = process.env.SHOT_OUT || path.join(ここ, "..", "..", "assets");
-// 練習日と記録を置いた月（app/scripts/seed-homepage-shots.mjs）
-const 写す月 = "2026年 8月";
-
-/** 見出しの月が 写す月 になるまで、前の月へ送る */
-async function 月を合わせる(p) {
-  for (let 回 = 0; 回 < 24; 回++) {
-    if (await p.getByText(写す月, { exact: true }).count()) return;
-    await p.getByLabel("前の月へ").first().click();
-    await p.waitForTimeout(400);
-  }
-  throw new Error(写す月 + " まで戻れませんでした");
-}
 
 const b = await chromium.launch();
 const c = await 器を作る(b);

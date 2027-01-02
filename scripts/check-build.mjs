@@ -165,7 +165,7 @@ for (const [名, 幅, 高] of [
         .map((i) => (i.getAttribute('src') || '').split('/').pop()),
       動画: [...document.querySelectorAll('video')].map((v) => ({
         src: v.querySelector('source')?.getAttribute('src') || '',
-        poster: v.getAttribute('poster') || '',
+        poster: v.dataset.poster || v.getAttribute('poster') || '',
       })),
       演出が動いた: document.querySelectorAll('.fade-up.visible').length,
       演出の総数: document.querySelectorAll('.fade-up').length,

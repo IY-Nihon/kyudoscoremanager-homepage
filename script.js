@@ -68,6 +68,28 @@ const 動きを減らす = window.matchMedia('(prefers-reduced-motion: reduce)')
   }
 }
 
+// ─── 動画の表紙は、近づいてから読む ───
+// 5 枚で 286KB あり、はじめの画面の絵と通信を取り合っていた（2027-01-02）
+{
+  const 動画たち = [...document.querySelectorAll('video[data-poster]')];
+  const 出す = (v) => {
+    v.poster = v.dataset.poster;
+  };
+  if ('IntersectionObserver' in window) {
+    const 見張り = new IntersectionObserver(
+      (入ったもの) => {
+        for (const e of 入ったもの) {
+          if (!e.isIntersecting) continue;
+          出す(e.target);
+          見張り.unobserve(e.target);
+        }
+      },
+      { rootMargin: '800px 0px' }
+    );
+    動画たち.forEach((v) => 見張り.observe(v));
+  } else 動画たち.forEach(出す);
+}
+
 // ─── 動画は見えている間だけ流す ───
 {
   const 動画たち = [...document.querySelectorAll('video[data-auto]')];
